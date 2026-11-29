@@ -115,9 +115,11 @@ module-owned mounts (RVHC/Morphe binds, `/data/adb/...`, Magisk/APatch/KSU/
 LSPosed/Riru paths) should disappear from Duck Detector's own mountinfo.
 
 Keep the APatch Exclude entry for Duck Detector enabled. Overlays in global or
-shared namespaces can still show up in the report — see
-[Limitations](#limitations) — so a remaining critical finding there does not
+shared namespaces can still show up in the report (see
+[Limitations](#limitations)) so a remaining critical finding there does not
 automatically mean the module is not working.
+
+https://github.com/eltavine/Duck-Detector-Refactoring/releases
 
 ## Support
 
