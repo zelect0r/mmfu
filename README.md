@@ -105,6 +105,19 @@ spelled out as **Mount Mask For Userspace**.
 - On APatch the Exclude entry for Duck Detector is self-healed at boot if
   missing. On Magisk/KernelSU you may need to maintain the DenyList separately.
 
+## Testing with Duck Detector
+
+For a clear before/after comparison, run a Duck Detector report
+(`com.eltavine.duckdetector`) **before** installing/updating this module and
+another one **after** the reboot. Compare the **Mount** section: the
+module-owned mounts (RVHC/Morphe binds, `/data/adb/...`, Magisk/APatch/KSU/
+LSPosed/Riru paths) should disappear from Duck Detector's own mountinfo.
+
+Keep the APatch Exclude entry for Duck Detector enabled. Overlays in global or
+shared namespaces can still show up in the report — see
+[Limitations](#limitations) — so a remaining critical finding there does not
+automatically mean the module is not working.
+
 ## Support
 
 If you find Mount Mask For Userspace useful and would like to support its
