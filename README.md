@@ -41,7 +41,7 @@ can no longer be read from that app's own mountinfo.
 - If an exotic camera/launcher package is missing from `skip_packages`, only that
   app loses its module overlays. No bootloop is expected.
 
-## Why not a Mount Veil / hook module?
+## Why Mount Mask For Userspace uses no hooks
 
 Inline hooks on `read()` do not help against raw syscall readers and cause an
 additional `Memory` danger with Duck Detector (ShadowHook trampoline, RW-X
@@ -101,7 +101,8 @@ spelled out as **Mount Mask For Userspace**.
 - **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.0.zip`
 - **Magisk / KernelSU:** install the ZIP through the respective manager.
 - Reboot afterwards. The module requires ZygiskNext (the ZygiskNext-KSU variant
-  on KernelSU). Mount Veil should be disabled/removed beforehand.
+  on KernelSU). If you used an older mount-hiding module, disable/remove it
+  beforehand; Mount Mask For Userspace replaces it.
 - On APatch the Exclude entry for Duck Detector is self-healed at boot if
   missing. On Magisk/KernelSU you may need to maintain the DenyList separately.
 
