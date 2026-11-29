@@ -31,10 +31,13 @@ can no longer be read from that app's own mountinfo.
   ZygiskNext-KSU variant on KernelSU), the module is not loaded at all. Magisk's
   built-in Zygisk is untested; `FORCE_DENYLIST_UNMOUNT` may behave differently
   there.
-- **APatch-specific:** `post-fs-data.sh` only adds the Exclude entry for Duck
-  Detector to `/data/adb/ap/package_config` under APatch. On Magisk/KernelSU that
-  file is missing and the script simply exits with `exit 0`. The APatch Exclude
-  therefore does not exist there.
+- **APatch-specific:** `post-fs-data.sh` self-heals the Duck Detector Exclude
+  entry in `/data/adb/ap/package_config` and does nothing else. That file is
+  APatch-only; on Magisk/KernelSU it is absent and the script simply exits with
+  `exit 0`. This does **not** mean those roots have no exclusion mechanism —
+  Magisk has its DenyList, KernelSU has app exclude/unmount profiles, and
+  ZygiskNext maintains its own denylist. Configure the mechanism of your root
+  manager separately if needed; this module does not write those files.
 - If an exotic camera/launcher package is missing from `skip_packages`, only that
   app loses its module overlays. No bootloop is expected.
 
