@@ -104,3 +104,16 @@ spelled out as **Mount Mask For Userspace**.
   on KernelSU). Mount Veil should be disabled/removed beforehand.
 - On APatch the Exclude entry for Duck Detector is self-healed at boot if
   missing. On Magisk/KernelSU you may need to maintain the DenyList separately.
+
+## Support
+
+If you find Mount Mask For Userspace useful and would like to support its
+development:
+
+[☕️ Support zelect0r/mmfu on Ko-fi](https://ko-fi.com/zelect0r)
+
+## License
+
+Copyright (C) 2026 zelect0r
+
+Licensed under the GNU General Public License v3.0 or later.
