@@ -2,7 +2,7 @@
 
 ![](./assets/banner.webp)
 
-*Formerly named Mount Unveil (v1.8). Release 1.0.*
+*Release 1.0.*
 
 A very small Zygisk module that installs **no hooks**. It sets
 `zygisk::FORCE_DENYLIST_UNMOUNT` for every app process that is not listed in
