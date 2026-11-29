@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mount Mask For Userspace</title>
+<style>
+  body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#121417;color:#e8eaed}
+  h1{font-size:18px;margin:0 0 4px}
+  .sub{color:#9aa0a6;margin-bottom:16px}
+  label{display:block;margin:12px 0 4px;color:#bdc1c6}
+  input[type=text],textarea{width:100%;box-sizing:border-box;background:#1e2126;color:#e8eaed;border:1px solid #3c4043;border-radius:6px;padding:8px}
+  textarea{min-height:130px;resize:vertical;font-family:monospace;font-size:12px}
+  .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  button{background:#3b82f6;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+  button.sec{background:#3c4043}
+  button:disabled{opacity:.5;cursor:default}
+  .checks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+  .checks label{margin:0;display:flex;gap:6px;align-items:center}
+  #msg{margin-top:14px;white-space:pre-wrap;color:#9aa0a6}
+  .ok{color:#81c995}.err{color:#f28b82}
+  code{background:#1e2126;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Mount Mask For Userspace</h1>
+<div class="sub">Live config – changes take effect on the next app start, no reboot needed.</div>
+
+<div class="checks">
+  <label><input type="checkbox" id="all"> Clean all apps (<code>all=1</code>)</label>
+  <label><input type="checkbox" id="hide"> Remove module mounts</label>
+  <label><input type="checkbox" id="log"> Debug log</label>
+</div>
+
+<label for="targets">targets (only used with <code>all=0</code>)</label>
+<input type="text" id="targets" spellcheck="false">
+
+<label for="skip">skip_packages (never cleaned)</label>
+<textarea id="skip" spellcheck="false"></textarea>
+
+<div class="row">
+  <input type="text" id="add" placeholder="e.g. com.myvendor.camera" spellcheck="false">
+  <button class="sec" id="btnAdd">Add to skip list</button>
+</div>
+
+<div class="row">
+  <button id="btnLoad">Load</button>
+  <button id="btnSave">Save</button>
+  <button class="sec" id="btnReset">Release default</button>
+</div>
+
+<div id="msg"></div>
+
+<script>
+const HELPER = '/data/adb/modules/mmfu/tools/webui.sh';
+const DEFAULT_CONFIG = [
+  'all=1',
+  'log=0',
+  'hide_module_mounts=1',
+  'targets=com.eltavine.duckdetector',
+  'skip_packages=com.topjohnwu.magisk,io.github.a13e300.ksuwebui,me.weishu.kernelsu,me.bmax.apatch,com.termux,org.lsposed.manager,com.google.android.youtube,com.google.android.apps.youtube.music,com.android.systemui,com.android.launcher3,com.google.android.apps.nexuslauncher,com.oneplus.launcher,com.miui.home,com.sec.android.app.launcher,com.oppo.launcher,com.coloros.launcher,com.huawei.android.launcher,org.koreader.launcher.fdroid,com.android.camera,com.android.camera2,com.google.android.GoogleCamera,com.android.cameraextensions,com.sec.android.app.camera,com.oneplus.camera,com.oneplus.camera.service,com.oneplus.camera.pictureprocessing,com.oppo.camera,com.coloros.camera,com.miui.camera,com.huawei.camera,com.vivo.camera,com.motorola.camera3,com.asus.camera'
+].join('\n');
+
+const SAFE = /^[A-Za-z0-9_.:-]+$/;
+const msg = document.getElementById('msg');
+function say(text, cls) { msg.textContent = text; msg.className = cls || ''; }
+function busy(on) {
+  ['btnLoad','btnSave','btnReset','btnAdd'].forEach(id => document.getElementById(id).disabled = on);
+}
+
+// Support the bridges used by KernelSU / APatch / Magisk WebUIs.
+function bridgeList() {
+  const out = [];
+  for (const name of ['ksu','apatch','magisk']) {
+    const api = window[name];
+    if (api && typeof api.exec === 'function') out.push({ name, exec: api.exec.bind(api) });
+  }
+  return out;
+}
+
+async function execRoot(cmd) {
+  const bridges = bridgeList();
+  if (!bridges.length) {
+    throw new Error('No root WebUI bridge found. Open this WebUI from the manager (APatch/KernelSU/Magisk).');
+  }
+  let last;
+  for (const br of bridges) {
+    try {
+      const r = await br.exec(cmd);
+      if (r && typeof r === 'object' && r.errno) throw new Error(String(r.stderr || r.errno));
+      return r && typeof r === 'object' ? (r.stdout || '') : String(r || '');
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+
+function parseConfig(text) {
+  const cfg = {};
+  text.split(/\r?\n/).forEach(line => {
+    const i = line.indexOf('=');
+    if (i > 0) cfg[line.slice(0, i)] = line.slice(i + 1);
+  });
+  return cfg;
+}
+
+function fill(cfg) {
+  document.getElementById('all').checked = cfg.all !== '0';
+  document.getElementById('hide').checked = cfg.hide_module_mounts !== '0';
+  document.getElementById('log').checked = cfg.log === '1';
+  document.getElementById('targets').value = cfg.targets || '';
+  document.getElementById('skip').value = cfg.skip_packages || '';
+}
+
+function buildConfig() {
+  const targets = document.getElementById('targets').value.trim();
+  const skip = document.getElementById('skip').value.trim();
+  const checkList = (name, value) => {
+    if (!value) return;
+    value.split(',').forEach(item => {
+      if (!SAFE.test(item.trim())) throw new Error('Invalid package name in ' + name + ': ' + item);
+    });
+  };
+  checkList('targets', targets);
+  checkList('skip_packages', skip);
+  return [
+    'all=' + (document.getElementById('all').checked ? '1' : '0'),
+    'log=' + (document.getElementById('log').checked ? '1' : '0'),
+    'hide_module_mounts=' + (document.getElementById('hide').checked ? '1' : '0'),
+    'targets=' + targets,
+    'skip_packages=' + skip
+  ].join('\n');
+}
+
+async function load() {
+  busy(true);
+  try {
+    const b64 = (await execRoot(HELPER + ' get')).replace(/\s+/g, '');
+    if (!b64) throw new Error('Could not read the config.');
+    fill(parseConfig(atob(b64)));
+    say('Loaded.', 'ok');
+  } catch (e) { say(String(e.message || e), 'err'); }
+  finally { busy(false); }
+}
+
+async function save(text) {
+  busy(true);
+  try {
+    const cfg = text === undefined ? buildConfig() : text;
+    const result = await execRoot(HELPER + " set '" + btoa(cfg) + "'");
+    if (!/OK/.test(result)) throw new Error('Save failed: ' + result);
+    fill(parseConfig(cfg));
+    say('Saved. Takes effect the next time the affected apps start.', 'ok');
+  } catch (e) { say(String(e.message || e), 'err'); }
+  finally { busy(false); }
+}
+
+document.getElementById('btnLoad').onclick = load;
+document.getElementById('btnSave').onclick = () => save();
+document.getElementById('btnReset').onclick = () => {
+  if (confirm('Reset config to the release default (all=1)?')) save(DEFAULT_CONFIG);
+};
+document.getElementById('btnAdd').onclick = () => {
+  const input = document.getElementById('add');
+  const name = input.value.trim();
+  if (!SAFE.test(name)) { say('Invalid package name.', 'err'); return; }
+  const area = document.getElementById('skip');
+  const list = area.value.split(',').map(s => s.trim()).filter(Boolean);
+  if (!list.includes(name)) list.push(name);
+  area.value = list.join(',');
+  input.value = '';
+  say(name + ' is now in skip_packages – not saved yet.', 'ok');
+};
+
+load();
+</script>
+</body>
+</html>

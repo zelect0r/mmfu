@@ -1,0 +1,32 @@
+# Mount Mask For Userspace configuration
+#
+# Default is broad (all=1): every app process that is not listed in
+# skip_packages gets module-owned mounts removed from its PRIVATE mount
+# namespace. The root companion re-reads this file on every request, so edits
+# take effect without a rebuild or reboot, for already installed apps (on their
+# next start), newly installed apps and additional users/profiles.
+#
+# This does NOT change global/shared namespaces (init, zygote). Detectors that
+# read those tables can still see global module overlays.
+
+all=1
+log=0
+
+# Companion waits until the app has its own private mount namespace, then
+# detaches clearly module-owned mounts there (RVHC binds, camera overlays,
+# /data/adb/modules, Magisk/APatch/KSU/LSPosed/Riru paths). YouTube/Music stay in
+# skip_packages, so Morphe remains active. It acknowledges before the app's own
+# startup checks run. It never unmounts in a namespace shared with zygote or the
+# shell. 0 disables this whole part.
+hide_module_mounts=1
+
+# Only used when all=0 (narrow mode). Child processes such as "pkg:service"
+# match the base package automatically.
+targets=com.eltavine.duckdetector
+
+# Never cleaned when all=1. Keep root managers/Termux, YouTube + YouTube Music
+# (Morphe), SystemUI/launcher and camera packages (Iconify / camera overlays).
+# Matching is exact or "pkg:child" / "pkg_helper" prefixed. An exotic camera or
+# launcher package not listed here will only lose its module overlays; no
+# bootloop is expected.
+skip_packages=com.topjohnwu.magisk,io.github.a13e300.ksuwebui,me.weishu.kernelsu,me.bmax.apatch,com.termux,org.lsposed.manager,com.google.android.youtube,com.google.android.apps.youtube.music,com.android.systemui,com.android.launcher3,com.google.android.apps.nexuslauncher,com.oneplus.launcher,com.miui.home,com.sec.android.app.launcher,com.oppo.launcher,com.coloros.launcher,com.huawei.android.launcher,org.koreader.launcher.fdroid,com.android.camera,com.android.camera2,com.google.android.GoogleCamera,com.android.cameraextensions,com.sec.android.app.camera,com.oneplus.camera,com.oneplus.camera.service,com.oneplus.camera.pictureprocessing,com.oppo.camera,com.coloros.camera,com.miui.camera,com.huawei.camera,com.vivo.camera,com.motorola.camera3,com.asus.camera

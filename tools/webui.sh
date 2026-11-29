@@ -1,0 +1,33 @@
+#!/system/bin/sh
+# Mount Mask For Userspace WebUI helper. Runs as root via the manager's WebUI bridge.
+# All config data is passed as base64 so no user text is ever interpreted by
+# the shell. Only known keys and safe character sets are accepted.
+
+CFG="/data/adb/modules/mmfu/config"
+ACTION="$1"
+ARG="$2"
+TMP="${CFG}.webui.$$"
+
+case "$ACTION" in
+    get)
+        [ -f "$CFG" ] || exit 1
+        base64 "$CFG"
+        ;;
+    set)
+        [ -n "$ARG" ] || exit 2
+        printf '%s' "$ARG" | base64 -d > "$TMP" 2>/dev/null || exit 3
+        # Reject anything that is not a known key with a safe value.
+        grep -qvE '^(all|log|hide_module_mounts)=(0|1)$|^(targets|skip_packages)=[A-Za-z0-9_.:,-]*$' "$TMP" && exit 4
+        for key in all log hide_module_mounts targets skip_packages; do
+            grep -q "^${key}=" "$TMP" || exit 5
+        done
+        chmod 0600 "$TMP"
+        chown root:root "$TMP" 2>/dev/null || true
+        mv -f "$TMP" "$CFG" || exit 6
+        echo OK
+        ;;
+    *)
+        echo "usage: webui.sh get|set <base64>" >&2
+        exit 1
+        ;;
+esac

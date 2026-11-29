@@ -1,0 +1,103 @@
+# Mount Mask For Userspace
+
+![](./assets/banner.webp)
+
+*Formerly named Mount Unveil (v1.8). Release 1.0.*
+
+A very small Zygisk module that installs **no hooks**. It sets
+`zygisk::FORCE_DENYLIST_UNMOUNT` for every app process that is not listed in
+`skip_packages`. A root companion waits for the app to switch to its private
+mount namespace and removes clearly module-owned mounts there (RVHC/Morphe
+binds, hybrid overlays, `/data/adb/modules`, Magisk/APatch/KSU/LSPosed/Riru
+paths). The companion reads the config itself, so changes take effect without a
+rebuild — also for additional users/profiles. Afterwards the module unloads
+itself from the app process.
+
+**The default is `all=1`:** every already installed and every newly installed
+app is cleaned on start unless it is protected. That means module-owned mounts
+can no longer be read from that app's own mountinfo.
+
+## Limitations
+
+- It does **not touch global/shared namespaces** (`init`, zygote). Overlays there
+  remain visible to everyone. A detector that deliberately reads other
+  processes' mount tables or protected apps (camera, YouTube/Music) will still
+  find something.
+- It does not help against Play Integrity, SELinux queries, TEE, or properties.
+- **Compatibility:** Tested only on OnePlus KB2003 / Android 17 / **APatch** /
+  **ZygiskNext 1.5.3** (`880-22a1bf5-release`). The module only uses the Zygisk
+  API and should also work with the ZygiskNext variant on **Magisk** and
+  **KernelSU**, but that is **not verified**. Without ZygiskNext (or without the
+  ZygiskNext-KSU variant on KernelSU), the module is not loaded at all. Magisk's
+  built-in Zygisk is untested; `FORCE_DENYLIST_UNMOUNT` may behave differently
+  there.
+- **APatch-specific:** `post-fs-data.sh` only adds the Exclude entry for Duck
+  Detector to `/data/adb/ap/package_config` under APatch. On Magisk/KernelSU that
+  file is missing and the script simply exits with `exit 0`. The APatch Exclude
+  therefore does not exist there.
+- If an exotic camera/launcher package is missing from `skip_packages`, only that
+  app loses its module overlays. No bootloop is expected.
+
+## Why not a Mount Veil / hook module?
+
+Inline hooks on `read()` do not help against raw syscall readers and cause an
+additional `Memory` danger with Duck Detector (ShadowHook trampoline, RW-X
+mappings, modified function prologues). Denylist unmount actually removes the
+mount entries from the app's view.
+
+## Configuration
+
+File: `/data/adb/modules/mmfu/config`
+
+- `all=1` (default): every app except `skip_packages` is cleaned.
+- `all=0`: only the packages in `targets` are cleaned (old narrow mode).
+- `hide_module_mounts=1` (default): the companion removes module-owned mounts in
+  the private namespace. `0` disables this part.
+- `targets=com.eltavine.duckdetector`: fallback target for `all=0`. Child
+  processes such as `pkg:sandboxed_process0` match automatically.
+- `skip_packages`: protected are root managers/Termux, YouTube + YouTube Music
+  (Morphe), SystemUI/launcher, and common camera packages from several vendors
+  (AOSP/Pixel, Samsung, OnePlus, Oppo/ColorOS, Xiaomi, Huawei, Vivo, Motorola,
+  Asus).
+- `log=1`: debug output under the `MountUnveil` tag in logcat (temporary, not for
+  normal use). The tag intentionally stays unchanged because the binary is the
+  verified v1.8 build.
+
+Diagnose (as root):
+`su -c /data/adb/modules/mmfu/tools/diagnose.sh`
+
+## WebUI
+
+The module ships a small WebUI at `webroot/index.html`. Open it from the manager
+(APatch/KernelSU/Magisk — depending on which JS bridge the manager provides:
+`ksu.exec`, `apatch.exec`, or `magisk.exec`). There you can:
+
+- toggle `all`, `hide_module_mounts`, and `log`,
+- edit `targets` and `skip_packages`,
+- add your own, not-yet-recognized camera/launcher package names to
+  `skip_packages` with one click,
+- restore the release defaults with **Release Default**.
+
+All input is validated in the browser and passed as **Base64** to
+`tools/webui.sh`. The script checks keys and allowed characters again and writes
+the config atomically with `0600 root:root`, so a package name can never be
+interpreted as shell code. The WebUI is **not tested with every manager** — if no
+bridge is found, edit the config directly:
+`su -c 'vi /data/adb/modules/mmfu/config'`.
+
+Package names match exactly or with a `pkg:child` / `pkg_helper` suffix. An entry
+like `com.oneplus.camera` therefore does **not** automatically cover
+`com.oneplus.camera.service`; such names must be added separately.
+
+## Installation
+
+The module ID is `mmfu`, so all runtime paths live under
+`/data/adb/modules/mmfu/`. Only the filename is abbreviated; the module name is
+spelled out as **Mount Mask For Userspace**.
+
+- **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.0.zip`
+- **Magisk / KernelSU:** install the ZIP through the respective manager.
+- Reboot afterwards. The module requires ZygiskNext (the ZygiskNext-KSU variant
+  on KernelSU). Mount Veil should be disabled/removed beforehand.
+- On APatch the Exclude entry for Duck Detector is self-healed at boot if
+  missing. On Magisk/KernelSU you may need to maintain the DenyList separately.
