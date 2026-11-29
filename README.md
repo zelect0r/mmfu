@@ -64,7 +64,7 @@ File: `/data/adb/modules/mmfu/config`
   Asus).
 - `log=1`: debug output under the `MountUnveil` tag in logcat (temporary, not for
   normal use). The tag intentionally stays unchanged because the binary is the
-  verified v1.8 build.
+  verified 1.0 build.
 
 Diagnose (as root):
 `su -c /data/adb/modules/mmfu/tools/diagnose.sh`
