@@ -121,7 +121,7 @@ automatically mean the module is not working.
 
 https://github.com/eltavine/Duck-Detector-Refactoring/releases
 
-![Duck Detector report with Mount Mask For Userspace active](./Screenshot_20261129-130716_Duck%20Detector.png)
+![Duck Detector report with Mount Mask For Userspace active](./Screenshot_20261129-165501_Duck%20Detector.png)
 
 ## Support
 
