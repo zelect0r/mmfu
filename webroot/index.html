@@ -72,13 +72,8 @@
 
 <div id="msg"></div>
 
+<script src="i18n.js"></script>
 <script>
-const LANGS = [
-  ['en','English'],['de','Deutsch'],['fr','Français'],['es','Español'],
-  ['ru','Русский'],['pl','Polski'],['zh','中文'],['da','Dansk'],
-  ['fi','Suomi'],['el','Ελληνικά'],['it','Italiano'],['ja','日本語'],
-  ['nl','Nederlands'],['cs','Čeština']
-];
 const I18N = {
 en:{
  sub:`Live config – changes take effect on the next app start, no reboot needed.`,
@@ -279,86 +274,15 @@ const btnLang = document.getElementById('btnLang');
 const langMenu = document.getElementById('langMenu');
 let msgState = { key: '', args: [], cls: '' };
 
-function detectLang() {
-  const tags = (navigator.languages && navigator.languages.length)
-    ? navigator.languages : [navigator.language || 'en'];
-  for (const tag of tags) {
-    const base = String(tag).toLowerCase().split('-')[0];
-    if (I18N[base]) return base;
-  }
-  return 'en';
-}
-
-let lang = 'en';
-let autoMode = true;
-try {
-  const saved = localStorage.getItem('mmfu-lang');
-  if (saved === 'auto') { autoMode = true; lang = detectLang(); }
-  else if (saved && I18N[saved]) { autoMode = false; lang = saved; }
-  else { lang = detectLang(); }
-} catch (e) { lang = detectLang(); }
-
-function t(key, ...args) {
-  let v = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
-  args.forEach(a => { v = v.replace('%s', String(a)); });
-  return v;
-}
-
-function buildLangMenu() {
-  langMenu.innerHTML = '';
-  [['auto', t('auto')]].concat(LANGS).forEach(([code, name]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.lang = code;
-    b.textContent = name;
-    b.onclick = () => setLang(code);
-    langMenu.appendChild(b);
-  });
-}
-
+const i18n = makeI18n(I18N, 'mmfu-lang');
+function t(key, ...args) { return i18n.t(key, ...args); }
 function applyLang() {
-  document.documentElement.lang = lang;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    el.innerHTML = t(el.dataset.i18n);
-  });
+  i18n.apply(btnLang, langMenu);
   document.getElementById('add').placeholder = t('placeholder');
-  btnLang.textContent = '🌐 ' + lang.toUpperCase();
-  btnLang.title = t('lang');
-  btnLang.setAttribute('aria-label', t('lang'));
-  buildLangMenu();
-  langMenu.querySelectorAll('button').forEach(b => {
-    const active = autoMode ? b.dataset.lang === 'auto' : b.dataset.lang === lang;
-    b.classList.toggle('active', active);
-    b.setAttribute('aria-selected', active ? 'true' : 'false');
-  });
   renderMsg();
 }
-
-function setLang(code) {
-  autoMode = code === 'auto';
-  lang = autoMode ? detectLang() : code;
-  try { localStorage.setItem('mmfu-lang', autoMode ? 'auto' : lang); } catch (e) {}
-  applyLang();
-  langMenu.hidden = true;
-  btnLang.setAttribute('aria-expanded', 'false');
-}
-
-btnLang.onclick = () => {
-  langMenu.hidden = !langMenu.hidden;
-  btnLang.setAttribute('aria-expanded', String(!langMenu.hidden));
-};
-document.addEventListener('click', e => {
-  if (!langMenu.hidden && !e.target.closest('.langbar')) {
-    langMenu.hidden = true;
-    btnLang.setAttribute('aria-expanded', 'false');
-  }
-});
-document.addEventListener('keydown', e => {
-  if (!langMenu.hidden && e.key === 'Escape') {
-    langMenu.hidden = true;
-    btnLang.setAttribute('aria-expanded', 'false');
-  }
-});
+function setLang(code) { i18n.setLang(code, btnLang, langMenu); }
+i18n.bind(btnLang, langMenu);
 
 function renderMsg() {
   msg.textContent = msgState.raw !== undefined ? msgState.raw
