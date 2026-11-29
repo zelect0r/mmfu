@@ -1,6 +1,6 @@
 id=mmfu
 name=Mount Mask For Userspace
-version=v1.0
-versionCode=100
+version=v1.1
+versionCode=101
 author=zelect0r
 description=Mount Mask For Userspace (formerly Mount Unveil). No-hook Zygisk module, default all=1: cleans module-owned mounts in the private namespace of every app except skip_packages. Live config + WebUI, no rebuild, new apps and other profiles covered. Needs ZygiskNext; tested on APatch. APatch Exclude self-heal and diagnose script included.

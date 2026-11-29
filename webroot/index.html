@@ -6,6 +6,8 @@
 <title>Mount Mask For Userspace</title>
 <style>
   body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#121417;color:#e8eaed}
+  .top{display:flex;gap:10px;align-items:flex-start}
+  .brand{flex:1;min-width:0}
   h1{font-size:18px;margin:0 0 4px}
   .sub{color:#9aa0a6;margin-bottom:16px}
   label{display:block;margin:12px 0 4px;color:#bdc1c6}
@@ -15,6 +17,17 @@
   button{background:#3b82f6;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
   button.sec{background:#3c4043}
   button:disabled{opacity:.5;cursor:default}
+  .langbar{position:relative;flex:0 0 auto;margin-left:auto}
+  #btnLang{background:#3c4043;font-size:13px;padding:7px 10px;white-space:nowrap}
+  .langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;
+            background:#1e2126;border:1px solid #3c4043;border-radius:8px;
+            padding:6px;min-width:170px;max-height:60vh;overflow:auto;
+            box-shadow:0 6px 20px rgba(0,0,0,.55)}
+  .langmenu[hidden]{display:none!important}
+  .langmenu button{display:block;width:100%;text-align:left;background:transparent;
+                   padding:7px 10px;font-size:13px;border-radius:5px}
+  .langmenu button:hover{background:#2a2d31}
+  .langmenu button.active{background:#3b82f6;color:#fff}
   .checks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
   .checks label{margin:0;display:flex;gap:6px;align-items:center}
   #msg{margin-top:14px;white-space:pre-wrap;color:#9aa0a6}
@@ -23,35 +36,234 @@
 </style>
 </head>
 <body>
-<h1>Mount Mask For Userspace</h1>
-<div class="sub">Live config – changes take effect on the next app start, no reboot needed.</div>
-
-<div class="checks">
-  <label><input type="checkbox" id="all"> Clean all apps (<code>all=1</code>)</label>
-  <label><input type="checkbox" id="hide"> Remove module mounts</label>
-  <label><input type="checkbox" id="log"> Debug log</label>
+<div class="top">
+  <div class="brand">
+    <h1>Mount Mask For Userspace</h1>
+    <div class="sub" data-i18n="sub">Live config – changes take effect on the next app start, no reboot needed.</div>
+  </div>
+  <div class="langbar">
+    <button class="sec" id="btnLang" type="button" aria-haspopup="true" aria-expanded="false">🌐 EN</button>
+    <div id="langMenu" class="langmenu" hidden></div>
+  </div>
 </div>
 
-<label for="targets">targets (only used with <code>all=0</code>)</label>
+<div class="checks">
+  <label><input type="checkbox" id="all"> <span data-i18n="cleanAll">Clean all apps (<code>all=1</code>)</span></label>
+  <label><input type="checkbox" id="hide"> <span data-i18n="removeMounts">Remove module mounts</span></label>
+  <label><input type="checkbox" id="log"> <span data-i18n="debugLog">Debug log</span></label>
+</div>
+
+<label for="targets" data-i18n="targetsLabel">targets (only used with <code>all=0</code>)</label>
 <input type="text" id="targets" spellcheck="false">
 
-<label for="skip">skip_packages (never cleaned)</label>
+<label for="skip" data-i18n="skipLabel">skip_packages (never cleaned)</label>
 <textarea id="skip" spellcheck="false"></textarea>
 
 <div class="row">
   <input type="text" id="add" placeholder="e.g. com.myvendor.camera" spellcheck="false">
-  <button class="sec" id="btnAdd">Add to skip list</button>
+  <button class="sec" id="btnAdd" data-i18n="add">Add to skip list</button>
 </div>
 
 <div class="row">
-  <button id="btnLoad">Load</button>
-  <button id="btnSave">Save</button>
-  <button class="sec" id="btnReset">Release default</button>
+  <button id="btnLoad" data-i18n="load">Load</button>
+  <button id="btnSave" data-i18n="save">Save</button>
+  <button class="sec" id="btnReset" data-i18n="reset">Release default</button>
 </div>
 
 <div id="msg"></div>
 
 <script>
+const LANGS = [
+  ['en','English'],['de','Deutsch'],['fr','Français'],['es','Español'],
+  ['ru','Русский'],['pl','Polski'],['zh','中文'],['da','Dansk'],
+  ['fi','Suomi'],['el','Ελληνικά'],['it','Italiano'],['ja','日本語'],
+  ['nl','Nederlands'],['cs','Čeština']
+];
+const I18N = {
+en:{
+ sub:`Live config – changes take effect on the next app start, no reboot needed.`,
+ lang:`Language`, auto:`Auto (system)`,
+ cleanAll:`Clean all apps (<code>all=1</code>)`, removeMounts:`Remove module mounts`, debugLog:`Debug log`,
+ targetsLabel:`targets (only used with <code>all=0</code>)`, skipLabel:`skip_packages (never cleaned)`, placeholder:`e.g. com.myvendor.camera`,
+ add:`Add to skip list`, load:`Load`, save:`Save`, reset:`Release default`,
+ noBridge:`No root WebUI bridge found. Open this WebUI from the manager (APatch/KernelSU/Magisk/MMRL).`,
+ readErr:`Could not read the config.`, loaded:`Loaded.`, saveFailed:`Save failed: %s`,
+ saved:`Saved. Takes effect the next time the affected apps start.`,
+ invalidName:`Invalid package name.`, invalidIn:`Invalid package name in %s: %s`,
+ added:`%s is now in skip_packages – not saved yet.`,
+ resetConfirm:`Reset config to the release default (all=1)?`
+},
+de:{
+ sub:`Live-Konfiguration – Änderungen wirken beim nächsten App-Start, kein Neustart nötig.`,
+ lang:`Sprache`, auto:`Automatisch (System)`,
+ cleanAll:`Alle Apps bereinigen (<code>all=1</code>)`, removeMounts:`Modul-Mounts entfernen`, debugLog:`Debug-Log`,
+ targetsLabel:`targets (nur bei <code>all=0</code> verwendet)`, skipLabel:`skip_packages (nie bereinigt)`, placeholder:`z. B. com.myvendor.camera`,
+ add:`Zur Skip-Liste hinzufügen`, load:`Laden`, save:`Speichern`, reset:`Release-Default`,
+ noBridge:`Keine Root-WebUI-Bridge gefunden. WebUI aus APatch, KernelSU, Magisk oder MMRL öffnen.`,
+ readErr:`Konfiguration konnte nicht gelesen werden.`, loaded:`Geladen.`, saveFailed:`Speichern fehlgeschlagen: %s`,
+ saved:`Gespeichert. Wirkt beim nächsten Start der betroffenen Apps.`,
+ invalidName:`Ungültiger Paketname.`, invalidIn:`Ungültiger Paketname in %s: %s`,
+ added:`%s ist jetzt in skip_packages – noch nicht gespeichert.`,
+ resetConfirm:`Konfiguration auf den Release-Default zurücksetzen (all=1)?`
+},
+fr:{
+ sub:`Configuration en direct – les changements prennent effet au prochain démarrage d'app, sans redémarrage.`,
+ lang:`Langue`, auto:`Auto (système)`,
+ cleanAll:`Nettoyer toutes les applications (<code>all=1</code>)`, removeMounts:`Supprimer les mounts du module`, debugLog:`Journal de débogage`,
+ targetsLabel:`targets (utilisé seulement avec <code>all=0</code>)`, skipLabel:`skip_packages (jamais nettoyés)`, placeholder:`ex. com.myvendor.camera`,
+ add:`Ajouter à la liste skip`, load:`Charger`, save:`Enregistrer`, reset:`Valeur par défaut`,
+ noBridge:`Aucun bridge WebUI root trouvé. Ouvrez cette WebUI depuis APatch, KernelSU, Magisk ou MMRL.`,
+ readErr:`Impossible de lire la configuration.`, loaded:`Chargé.`, saveFailed:`Échec de l'enregistrement : %s`,
+ saved:`Enregistré. Prend effet au prochain démarrage des applications concernées.`,
+ invalidName:`Nom de paquet invalide.`, invalidIn:`Nom de paquet invalide dans %s : %s`,
+ added:`%s est maintenant dans skip_packages – pas encore enregistré.`,
+ resetConfirm:`Réinitialiser la configuration à la valeur par défaut (all=1) ?`
+},
+es:{
+ sub:`Configuración en vivo – los cambios se aplican al iniciar la próxima app, sin reiniciar.`,
+ lang:`Idioma`, auto:`Automático (sistema)`,
+ cleanAll:`Limpiar todas las apps (<code>all=1</code>)`, removeMounts:`Eliminar mounts del módulo`, debugLog:`Registro de depuración`,
+ targetsLabel:`targets (solo se usa con <code>all=0</code>)`, skipLabel:`skip_packages (nunca se limpian)`, placeholder:`p. ej. com.myvendor.camera`,
+ add:`Añadir a la lista skip`, load:`Cargar`, save:`Guardar`, reset:`Valor predeterminado`,
+ noBridge:`No se encontró ningún bridge WebUI root. Abre esta WebUI desde APatch, KernelSU, Magisk o MMRL.`,
+ readErr:`No se pudo leer la configuración.`, loaded:`Cargado.`, saveFailed:`Error al guardar: %s`,
+ saved:`Guardado. Se aplica la próxima vez que se inicien las apps afectadas.`,
+ invalidName:`Nombre de paquete no válido.`, invalidIn:`Nombre de paquete no válido en %s: %s`,
+ added:`%s ya está en skip_packages – aún no guardado.`,
+ resetConfirm:`¿Restablecer la configuración al valor predeterminado (all=1)?`
+},
+ru:{
+ sub:`Живая конфигурация — изменения вступают в силу при следующем запуске приложения, без перезагрузки.`,
+ lang:`Язык`, auto:`Авто (системный)`,
+ cleanAll:`Очистить все приложения (<code>all=1</code>)`, removeMounts:`Удалить монты модуля`, debugLog:`Отладочный журнал`,
+ targetsLabel:`targets (только при <code>all=0</code>)`, skipLabel:`skip_packages (никогда не очищаются)`, placeholder:`напр. com.myvendor.camera`,
+ add:`Добавить в список skip`, load:`Загрузить`, save:`Сохранить`, reset:`Значение по умолчанию`,
+ noBridge:`Bridge root WebUI не найден. Откройте WebUI из APatch, KernelSU, Magisk или MMRL.`,
+ readErr:`Не удалось прочитать конфигурацию.`, loaded:`Загружено.`, saveFailed:`Ошибка сохранения: %s`,
+ saved:`Сохранено. Вступит в силу при следующем запуске затронутых приложений.`,
+ invalidName:`Недопустимое имя пакета.`, invalidIn:`Недопустимое имя пакета в %s: %s`,
+ added:`%s теперь в skip_packages — ещё не сохранено.`,
+ resetConfirm:`Сбросить конфигурацию к значению по умолчанию (all=1)?`
+},
+pl:{
+ sub:`Konfiguracja na żywo – zmiany działają przy następnym uruchomieniu aplikacji, bez restartu.`,
+ lang:`Język`, auto:`Automatycznie (systemowy)`,
+ cleanAll:`Czyść wszystkie aplikacje (<code>all=1</code>)`, removeMounts:`Usuń mounty modułu`, debugLog:`Log debugowania`,
+ targetsLabel:`targets (tylko przy <code>all=0</code>)`, skipLabel:`skip_packages (nigdy nie czyszczone)`, placeholder:`np. com.myvendor.camera`,
+ add:`Dodaj do listy skip`, load:`Wczytaj`, save:`Zapisz`, reset:`Wartość domyślna`,
+ noBridge:`Nie znaleziono bridge'a WebUI root. Otwórz WebUI z APatch, KernelSU, Magisk lub MMRL.`,
+ readErr:`Nie udało się odczytać konfiguracji.`, loaded:`Wczytano.`, saveFailed:`Zapis nie powiódł się: %s`,
+ saved:`Zapisano. Zadziała przy następnym uruchomieniu odpowiednich aplikacji.`,
+ invalidName:`Nieprawidłowa nazwa pakietu.`, invalidIn:`Nieprawidłowa nazwa pakietu w %s: %s`,
+ added:`%s jest teraz w skip_packages – jeszcze nie zapisane.`,
+ resetConfirm:`Przywrócić konfigurację do wartości domyślnej (all=1)?`
+},
+zh:{
+ sub:`实时配置 — 更改在下次启动应用时生效，无需重启。`,
+ lang:`语言`, auto:`自动（系统）`,
+ cleanAll:`清理所有应用（<code>all=1</code>）`, removeMounts:`移除模块挂载`, debugLog:`调试日志`,
+ targetsLabel:`targets（仅在 <code>all=0</code> 时使用）`, skipLabel:`skip_packages（永不清理）`, placeholder:`例如 com.myvendor.camera`,
+ add:`添加到跳过列表`, load:`加载`, save:`保存`, reset:`恢复默认值`,
+ noBridge:`未找到 Root WebUI 桥接。请从 APatch、KernelSU、Magisk 或 MMRL 打开此 WebUI。`,
+ readErr:`无法读取配置。`, loaded:`已加载。`, saveFailed:`保存失败：%s`,
+ saved:`已保存。下次启动受影响应用时生效。`,
+ invalidName:`无效的包名。`, invalidIn:`%s 中的包名无效：%s`,
+ added:`%s 已加入 skip_packages — 尚未保存。`,
+ resetConfirm:`将配置恢复为默认值（all=1）？`
+},
+da:{
+ sub:`Live-konfiguration – ændringer gælder ved næste app-start, ingen genstart nødvendig.`,
+ lang:`Sprog`, auto:`Automatisk (system)`,
+ cleanAll:`Ryd alle apps (<code>all=1</code>)`, removeMounts:`Fjern modul-mounts`, debugLog:`Debug-log`,
+ targetsLabel:`targets (kun brugt med <code>all=0</code>)`, skipLabel:`skip_packages (bliver aldrig ryddet)`, placeholder:`f.eks. com.myvendor.camera`,
+ add:`Føj til skip-liste`, load:`Indlæs`, save:`Gem`, reset:`Standardværdi`,
+ noBridge:`Ingen root-WebUI-bro fundet. Åbn denne WebUI fra APatch, KernelSU, Magisk eller MMRL.`,
+ readErr:`Kunne ikke læse konfigurationen.`, loaded:`Indlæst.`, saveFailed:`Gem mislykkedes: %s`,
+ saved:`Gemt. Gælder næste gang de berørte apps starter.`,
+ invalidName:`Ugyldigt pakkenavn.`, invalidIn:`Ugyldigt pakkenavn i %s: %s`,
+ added:`%s er nu i skip_packages – endnu ikke gemt.`,
+ resetConfirm:`Nulstil konfigurationen til standardværdien (all=1)?`
+},
+fi:{
+ sub:`Live-konfiguraatio – muutokset tulevat voimaan seuraavalla sovelluksen käynnistyksellä, ei uudelleenkäynnistystä.`,
+ lang:`Kieli`, auto:`Automaattinen (järjestelmä)`,
+ cleanAll:`Puhdista kaikki sovellukset (<code>all=1</code>)`, removeMounts:`Poista moduulien mountit`, debugLog:`Debuggausloki`,
+ targetsLabel:`targets (vain arvolla <code>all=0</code>)`, skipLabel:`skip_packages (ei koskaan puhdisteta)`, placeholder:`esim. com.myvendor.camera`,
+ add:`Lisää ohituslistaan`, load:`Lataa`, save:`Tallenna`, reset:`Oletusarvo`,
+ noBridge:`Root-WebUI-siltaa ei löytynyt. Avaa tämä WebUI APatchista, KernelSUsta, Magiskista tai MMRListä.`,
+ readErr:`Konfiguraation lukeminen epäonnistui.`, loaded:`Ladattu.`, saveFailed:`Tallennus epäonnistui: %s`,
+ saved:`Tallennettu. Tulee voimaan seuraavassa sovellusten käynnistyksessä.`,
+ invalidName:`Virheellinen pakettinimi.`, invalidIn:`Virheellinen pakettinimi kohdassa %s: %s`,
+ added:`%s on nyt skip_packages-luettelossa – ei vielä tallennettu.`,
+ resetConfirm:`Palautetaanko konfiguraatio oletusarvoon (all=1)?`
+},
+el:{
+ sub:`Ζωντανή ρύθμιση — οι αλλαγές ισχύουν την επόμενη φορά που θα ξεκινήσει η εφαρμογή, χωρίς επανεκκίνηση.`,
+ lang:`Γλώσσα`, auto:`Αυτόματα (σύστημα)`,
+ cleanAll:`Καθαρισμός όλων των εφαρμογών (<code>all=1</code>)`, removeMounts:`Αφαίρεση mounts της μονάδας`, debugLog:`Καταγραφή εντοπισμού σφαλμάτων`,
+ targetsLabel:`targets (χρησιμοποιείται μόνο με <code>all=0</code>)`, skipLabel:`skip_packages (δεν καθαρίζονται ποτέ)`, placeholder:`π.χ. com.myvendor.camera`,
+ add:`Προσθήκη στη λίστα skip`, load:`Φόρτωση`, save:`Αποθήκευση`, reset:`Προεπιλογή`,
+ noBridge:`Δεν βρέθηκε γέφυρα WebUI root. Ανοίξτε αυτό το WebUI από APatch, KernelSU, Magisk ή MMRL.`,
+ readErr:`Δεν ήταν δυνατή η ανάγνωση της ρύθμισης.`, loaded:`Φορτώθηκε.`, saveFailed:`Η αποθήκευση απέτυχε: %s`,
+ saved:`Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα ξεκινήσουν οι επηρεαζόμενες εφαρμογές.`,
+ invalidName:`Μη έγκυρο όνομα πακέτου.`, invalidIn:`Μη έγκυρο όνομα πακέτου στο %s: %s`,
+ added:`Το %s είναι τώρα στο skip_packages — δεν έχει αποθηκευτεί ακόμη.`,
+ resetConfirm:`Επαναφορά της ρύθμισης στην προεπιλογή (all=1);`
+},
+it:{
+ sub:`Configurazione live – le modifiche hanno effetto al prossimo avvio dell'app, senza riavvio.`,
+ lang:`Lingua`, auto:`Automatico (sistema)`,
+ cleanAll:`Pulisci tutte le app (<code>all=1</code>)`, removeMounts:`Rimuovi i mount del modulo`, debugLog:`Log di debug`,
+ targetsLabel:`targets (usato solo con <code>all=0</code>)`, skipLabel:`skip_packages (mai puliti)`, placeholder:`es. com.myvendor.camera`,
+ add:`Aggiungi alla lista skip`, load:`Carica`, save:`Salva`, reset:`Valore predefinito`,
+ noBridge:`Nessun bridge WebUI root trovato. Apri questa WebUI da APatch, KernelSU, Magisk o MMRL.`,
+ readErr:`Impossibile leggere la configurazione.`, loaded:`Caricato.`, saveFailed:`Salvataggio non riuscito: %s`,
+ saved:`Salvato. Ha effetto al prossimo avvio delle app interessate.`,
+ invalidName:`Nome pacchetto non valido.`, invalidIn:`Nome pacchetto non valido in %s: %s`,
+ added:`%s è ora in skip_packages – non ancora salvato.`,
+ resetConfirm:`Ripristinare la configurazione al valore predefinito (all=1)?`
+},
+ja:{
+ sub:`ライブ設定 — 変更は次回アプリ起動時に反映されます。再起動は不要です。`,
+ lang:`言語`, auto:`自動（システム）`,
+ cleanAll:`すべてのアプリをクリーン（<code>all=1</code>）`, removeMounts:`モジュールのマウントを削除`, debugLog:`デバッグログ`,
+ targetsLabel:`targets（<code>all=0</code> の時のみ使用）`, skipLabel:`skip_packages（クリーンしません）`, placeholder:`例: com.myvendor.camera`,
+ add:`スキップリストに追加`, load:`読み込み`, save:`保存`, reset:`既定値に戻す`,
+ noBridge:`root WebUI ブリッジが見つかりません。APatch、KernelSU、Magisk または MMRL からこの WebUI を開いてください。`,
+ readErr:`設定を読み込めませんでした。`, loaded:`読み込みました。`, saveFailed:`保存に失敗しました: %s`,
+ saved:`保存しました。次回対象アプリ起動時に反映されます。`,
+ invalidName:`無効なパッケージ名です。`, invalidIn:`%s のパッケージ名が無効です: %s`,
+ added:`%s を skip_packages に追加しました — まだ保存されていません。`,
+ resetConfirm:`設定を既定値（all=1）に戻しますか？`
+},
+nl:{
+ sub:`Live-configuratie – wijzigingen gelden bij de volgende app-start, geen herstart nodig.`,
+ lang:`Taal`, auto:`Automatisch (systeem)`,
+ cleanAll:`Alle apps opschonen (<code>all=1</code>)`, removeMounts:`Module-mounts verwijderen`, debugLog:`Debug-logboek`,
+ targetsLabel:`targets (alleen bij <code>all=0</code>)`, skipLabel:`skip_packages (nooit opgeschoond)`, placeholder:`bijv. com.myvendor.camera`,
+ add:`Toevoegen aan skip-lijst`, load:`Laden`, save:`Opslaan`, reset:`Standaardwaarde`,
+ noBridge:`Geen root-WebUI-brug gevonden. Open deze WebUI via APatch, KernelSU, Magisk of MMRL.`,
+ readErr:`Kon de configuratie niet lezen.`, loaded:`Geladen.`, saveFailed:`Opslaan mislukt: %s`,
+ saved:`Opgeslagen. Wordt van kracht bij de volgende start van de betreffende apps.`,
+ invalidName:`Ongeldige pakketnaam.`, invalidIn:`Ongeldige pakketnaam in %s: %s`,
+ added:`%s staat nu in skip_packages – nog niet opgeslagen.`,
+ resetConfirm:`Configuratie terugzetten naar de standaardwaarde (all=1)?`
+},
+cs:{
+ sub:`Živá konfigurace – změny se projeví při dalším spuštění aplikace, bez restartu.`,
+ lang:`Jazyk`, auto:`Automaticky (systém)`,
+ cleanAll:`Vyčistit všechny aplikace (<code>all=1</code>)`, removeMounts:`Odebrat mounty modulu`, debugLog:`Ladící protokol`,
+ targetsLabel:`targets (pouze s <code>all=0</code>)`, skipLabel:`skip_packages (nikdy nečištěny)`, placeholder:`např. com.myvendor.camera`,
+ add:`Přidat do seznamu skip`, load:`Načíst`, save:`Uložit`, reset:`Výchozí hodnota`,
+ noBridge:`Nenalezen root WebUI bridge. Otevřete tuto WebUI z APatch, KernelSU, Magisk nebo MMRL.`,
+ readErr:`Konfiguraci se nepodařilo načíst.`, loaded:`Načteno.`, saveFailed:`Uložení selhalo: %s`,
+ saved:`Uloženo. Projeví se při dalším spuštění dotčených aplikací.`,
+ invalidName:`Neplatný název balíčku.`, invalidIn:`Neplatný název balíčku v %s: %s`,
+ added:`%s je nyní v skip_packages – zatím neuloženo.`,
+ resetConfirm:`Obnovit konfiguraci na výchozí hodnotu (all=1)?`
+}
+};
+
 const HELPER = '/data/adb/modules/mmfu/tools/webui.sh';
 const DEFAULT_CONFIG = [
   'all=1',
@@ -63,15 +275,122 @@ const DEFAULT_CONFIG = [
 
 const SAFE = /^[A-Za-z0-9_.:-]+$/;
 const msg = document.getElementById('msg');
-function say(text, cls) { msg.textContent = text; msg.className = cls || ''; }
+const btnLang = document.getElementById('btnLang');
+const langMenu = document.getElementById('langMenu');
+let msgState = { key: '', args: [], cls: '' };
+
+function detectLang() {
+  const tags = (navigator.languages && navigator.languages.length)
+    ? navigator.languages : [navigator.language || 'en'];
+  for (const tag of tags) {
+    const base = String(tag).toLowerCase().split('-')[0];
+    if (I18N[base]) return base;
+  }
+  return 'en';
+}
+
+let lang = 'en';
+let autoMode = true;
+try {
+  const saved = localStorage.getItem('mmfu-lang');
+  if (saved === 'auto') { autoMode = true; lang = detectLang(); }
+  else if (saved && I18N[saved]) { autoMode = false; lang = saved; }
+  else { lang = detectLang(); }
+} catch (e) { lang = detectLang(); }
+
+function t(key, ...args) {
+  let v = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  args.forEach(a => { v = v.replace('%s', String(a)); });
+  return v;
+}
+
+function buildLangMenu() {
+  langMenu.innerHTML = '';
+  [['auto', t('auto')]].concat(LANGS).forEach(([code, name]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.lang = code;
+    b.textContent = name;
+    b.onclick = () => setLang(code);
+    langMenu.appendChild(b);
+  });
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.innerHTML = t(el.dataset.i18n);
+  });
+  document.getElementById('add').placeholder = t('placeholder');
+  btnLang.textContent = '🌐 ' + lang.toUpperCase();
+  btnLang.title = t('lang');
+  btnLang.setAttribute('aria-label', t('lang'));
+  buildLangMenu();
+  langMenu.querySelectorAll('button').forEach(b => {
+    const active = autoMode ? b.dataset.lang === 'auto' : b.dataset.lang === lang;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  renderMsg();
+}
+
+function setLang(code) {
+  autoMode = code === 'auto';
+  lang = autoMode ? detectLang() : code;
+  try { localStorage.setItem('mmfu-lang', autoMode ? 'auto' : lang); } catch (e) {}
+  applyLang();
+  langMenu.hidden = true;
+  btnLang.setAttribute('aria-expanded', 'false');
+}
+
+btnLang.onclick = () => {
+  langMenu.hidden = !langMenu.hidden;
+  btnLang.setAttribute('aria-expanded', String(!langMenu.hidden));
+};
+document.addEventListener('click', e => {
+  if (!langMenu.hidden && !e.target.closest('.langbar')) {
+    langMenu.hidden = true;
+    btnLang.setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!langMenu.hidden && e.key === 'Escape') {
+    langMenu.hidden = true;
+    btnLang.setAttribute('aria-expanded', 'false');
+  }
+});
+
+function renderMsg() {
+  msg.textContent = msgState.raw !== undefined ? msgState.raw
+    : (msgState.key ? t(msgState.key, ...msgState.args) : '');
+  msg.className = msgState.cls || '';
+}
+function sayT(key, cls, ...args) {
+  msgState = { key, args, cls: cls || '' };
+  renderMsg();
+}
+function sayRaw(text, cls) {
+  msgState = { raw: String(text || ''), cls: cls || '' };
+  renderMsg();
+}
+function localizeErr(e) {
+  const s = String((e && e.message) || e || '');
+  if (/No root WebUI bridge/.test(s)) return t('noBridge');
+  if (/Could not read the config/.test(s)) return t('readErr');
+  const inv = s.match(/^Invalid package name in (.+): (.+)$/);
+  if (inv) return t('invalidIn', inv[1], inv[2]);
+  if (/^Invalid package name\.$/.test(s)) return t('invalidName');
+  const sf = s.match(/^Save failed: (.*)$/);
+  if (sf) return t('saveFailed', sf[1]);
+  return s;
+}
 function busy(on) {
   ['btnLoad','btnSave','btnReset','btnAdd'].forEach(id => document.getElementById(id).disabled = on);
 }
 
-// Support the bridges used by KernelSU / APatch / Magisk WebUIs.
 function bridgeList() {
   const out = [];
-  for (const name of ['ksu','apatch','magisk']) {
+  for (const name of ['ksu','apatch','magisk','mmrl','kernelsu']) {
     const api = window[name];
     if (api && typeof api.exec === 'function') out.push({ name, exec: api.exec.bind(api) });
   }
@@ -80,9 +399,7 @@ function bridgeList() {
 
 async function execRoot(cmd) {
   const bridges = bridgeList();
-  if (!bridges.length) {
-    throw new Error('No root WebUI bridge found. Open this WebUI from the manager (APatch/KernelSU/Magisk).');
-  }
+  if (!bridges.length) throw new Error(t('noBridge'));
   let last;
   for (const br of bridges) {
     try {
@@ -117,7 +434,7 @@ function buildConfig() {
   const checkList = (name, value) => {
     if (!value) return;
     value.split(',').forEach(item => {
-      if (!SAFE.test(item.trim())) throw new Error('Invalid package name in ' + name + ': ' + item);
+      if (!SAFE.test(item.trim())) throw new Error(t('invalidIn', name, item));
     });
   };
   checkList('targets', targets);
@@ -135,10 +452,10 @@ async function load() {
   busy(true);
   try {
     const b64 = (await execRoot(HELPER + ' get')).replace(/\s+/g, '');
-    if (!b64) throw new Error('Could not read the config.');
+    if (!b64) throw new Error(t('readErr'));
     fill(parseConfig(atob(b64)));
-    say('Loaded.', 'ok');
-  } catch (e) { say(String(e.message || e), 'err'); }
+    sayT('loaded', 'ok');
+  } catch (e) { sayRaw(localizeErr(e), 'err'); }
   finally { busy(false); }
 }
 
@@ -147,30 +464,31 @@ async function save(text) {
   try {
     const cfg = text === undefined ? buildConfig() : text;
     const result = await execRoot(HELPER + " set '" + btoa(cfg) + "'");
-    if (!/OK/.test(result)) throw new Error('Save failed: ' + result);
+    if (!/OK/.test(result)) throw new Error(t('saveFailed', result));
     fill(parseConfig(cfg));
-    say('Saved. Takes effect the next time the affected apps start.', 'ok');
-  } catch (e) { say(String(e.message || e), 'err'); }
+    sayT('saved', 'ok');
+  } catch (e) { sayRaw(localizeErr(e), 'err'); }
   finally { busy(false); }
 }
 
 document.getElementById('btnLoad').onclick = load;
 document.getElementById('btnSave').onclick = () => save();
 document.getElementById('btnReset').onclick = () => {
-  if (confirm('Reset config to the release default (all=1)?')) save(DEFAULT_CONFIG);
+  if (confirm(t('resetConfirm'))) save(DEFAULT_CONFIG);
 };
 document.getElementById('btnAdd').onclick = () => {
   const input = document.getElementById('add');
   const name = input.value.trim();
-  if (!SAFE.test(name)) { say('Invalid package name.', 'err'); return; }
+  if (!SAFE.test(name)) { sayT('invalidName', 'err'); return; }
   const area = document.getElementById('skip');
   const list = area.value.split(',').map(s => s.trim()).filter(Boolean);
   if (!list.includes(name)) list.push(name);
   area.value = list.join(',');
   input.value = '';
-  say(name + ' is now in skip_packages – not saved yet.', 'ok');
+  sayT('added', 'ok', name);
 };
 
+applyLang();
 load();
 </script>
 </body>

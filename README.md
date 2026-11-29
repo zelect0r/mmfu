@@ -2,7 +2,7 @@
 
 ![](./assets/banner.webp)
 
-*Release 1.0.*
+*Release 1.1.*
 
 A very small Zygisk module that installs **no hooks**. It sets
 `zygisk::FORCE_DENYLIST_UNMOUNT` for every app process that is not listed in
@@ -72,14 +72,19 @@ Diagnose (as root):
 ## WebUI
 
 The module ships a small WebUI at `webroot/index.html`. Open it from the manager
-(APatch/KernelSU/Magisk — depending on which JS bridge the manager provides:
-`ksu.exec`, `apatch.exec`, or `magisk.exec`). There you can:
+(APatch/KernelSU/Magisk/MMRL — depending on which JS bridge the manager provides:
+`ksu.exec`, `apatch.exec`, `magisk.exec`, `mmrl.exec` or `kernelsu.exec`). There you can:
 
 - toggle `all`, `hide_module_mounts`, and `log`,
 - edit `targets` and `skip_packages`,
 - add your own, not-yet-recognized camera/launcher package names to
   `skip_packages` with one click,
-- restore the release defaults with **Release Default**.
+- restore the release defaults with **Release Default**,
+- switch the whole UI with the **🌐 language button** at the top right: English,
+  German, French, Spanish, Russian, Polish, Chinese, Danish, Finnish, Greek,
+  Italian, Japanese, Dutch and Czech. It follows the system/WebView language by
+  default and remembers a manual choice; **Auto (system)** restores automatic
+  detection.
 
 All input is validated in the browser and passed as **Base64** to
 `tools/webui.sh`. The script checks keys and allowed characters again and writes

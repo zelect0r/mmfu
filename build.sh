@@ -30,7 +30,7 @@ build_abi() {
 build_abi "arm64-v8a" "aarch64-linux-android"
 build_abi "armeabi-v7a" "armv7a-linux-androideabi"
 
-OUT="${OUT:-mmfu-v1.0.zip}"
+OUT="${OUT:-mmfu-v1.1.zip}"
 rm -f "$OUT"
 
 OUT="$OUT" python3 - <<'PY'
