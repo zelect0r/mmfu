@@ -47,6 +47,7 @@ include = [
     "webroot",
     "assets",
     "README.md",
+    "Screenshot_20261129-130716_Duck Detector.png",
     "LICENSE",
     "src/main.cpp",
     "src/zygisk.hpp",

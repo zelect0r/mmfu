@@ -121,6 +121,8 @@ automatically mean the module is not working.
 
 https://github.com/eltavine/Duck-Detector-Refactoring/releases
 
+![Duck Detector report with Mount Mask For Userspace active](./Screenshot_20261129-130716_Duck%20Detector.png)
+
 ## Support
 
 If you find Mount Mask For Userspace useful and would like to support its
