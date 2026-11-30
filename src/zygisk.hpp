@@ -218,7 +218,7 @@ struct Api {
     // Another good use case for a companion process is that if you want to share some resources
     // across multiple processes, hold the resources in the companion process and pass it over.
     //
-    // The root companion process is ABI aware; that is, when calling this method from a 32-bit
+    // The root companion process is ABI aware, that is, when calling this method from a 32-bit
     // process, you will be connected to a 32-bit companion process, and vice versa for 64-bit.
     //
     // Returns a file descriptor to a socket that is connected to the socket passed to your
@@ -249,7 +249,7 @@ struct Api {
 
     // Exempt the provided file descriptor from being automatically closed.
     //
-    // This API only make sense in preAppSpecialize; calling this method in any other situation
+    // This API only make sense in preAppSpecialize, calling this method in any other situation
     // is either a no-op (returns true) or an error (returns false).
     //
     // When false is returned, the provided file descriptor will eventually be closed by zygote.

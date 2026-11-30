@@ -2,7 +2,7 @@
 # Mount Mask For Userspace diagnose helper. Run as root:
 #   su -c /data/adb/modules/mmfu/tools/diagnose.sh
 # Prints mount tables for the configured target packages and the shared
-# zygote/shell namespaces. Read-only; it never unmounts anything.
+# zygote/shell namespaces. Read-only, it never unmounts anything.
 
 CFG="/data/adb/modules/mmfu/config"
 TOKENS='rvhc|morphe|magisk|apatch|kernelsu|ksu|/data/adb|opcamera|lsposed|riru'

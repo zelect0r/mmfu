@@ -198,7 +198,7 @@ bool is_zygote_process(const std::string &comm, const std::string &cmdline) {
         first == "/system/bin/webview_zygote") {
         return true;
     }
-    // app_process is used as zygote on some devices; require a zygote argument.
+    // app_process is used as zygote on some devices, require a zygote argument.
     if (first == "app_process" || first == "app_process64" || first == "app_process32") {
         return cmdline.find("zygote") != std::string::npos;
     }
@@ -389,7 +389,7 @@ void companion_handler(int client) {
 
     pid_t child = ::fork();
     if (child != 0) {
-        // Parent companion stays in its own namespace; the child keeps the
+        // Parent companion stays in its own namespace, the child keeps the
         // socket so it can acknowledge completion.
         ::close(client);
         return;
@@ -397,7 +397,7 @@ void companion_handler(int client) {
 
     // Never unmount in a namespace shared with init, the companion, or zygote.
     // If specialization has not moved the app into its own namespace yet, wait
-    // briefly; if it never does, skip instead of risking a global unmount.
+    // briefly, if it never does, skip instead of risking a global unmount.
     std::vector<std::string> shared = shared_mnt_namespaces();
     std::string current = read_mnt_ns(static_cast<int>(req.pid));
     if (current.empty()) {
@@ -483,7 +483,7 @@ public:
         // Fallback decision from a readable config, or the compiled default if
         // the app cannot read /data/adb. The companion re-checks the live
         // config, so edits take effect immediately, including other users.
-        // Every non-skipped process sends a short probe; only processes that
+        // Every non-skipped process sends a short probe, only processes that
         // look like targets here wait for the acknowledgement.
         const bool wait_for_ack = should_hide(cfg, process);
         if (cfg.hide_module_mounts && !in_list(process, cfg.skip)) {

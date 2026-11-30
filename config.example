@@ -27,6 +27,6 @@ targets=com.eltavine.duckdetector
 # Never cleaned when all=1. Keep root managers/Termux, YouTube + YouTube Music
 # (Morphe), SystemUI/launcher and camera packages (Iconify / camera overlays).
 # Matching is exact or "pkg:child" / "pkg_helper" prefixed. An exotic camera or
-# launcher package not listed here will only lose its module overlays; no
+# launcher package not listed here will only lose its module overlays, no
 # bootloop is expected.
 skip_packages=com.topjohnwu.magisk,io.github.a13e300.ksuwebui,me.weishu.kernelsu,me.bmax.apatch,com.termux,org.lsposed.manager,com.google.android.youtube,com.google.android.apps.youtube.music,com.android.systemui,com.android.launcher3,com.google.android.apps.nexuslauncher,com.oneplus.launcher,com.miui.home,com.sec.android.app.launcher,com.oppo.launcher,com.coloros.launcher,com.huawei.android.launcher,org.koreader.launcher.fdroid,com.android.camera,com.android.camera2,com.google.android.GoogleCamera,com.android.cameraextensions,com.sec.android.app.camera,com.oneplus.camera,com.oneplus.camera.service,com.oneplus.camera.pictureprocessing,com.oppo.camera,com.coloros.camera,com.miui.camera,com.huawei.camera,com.vivo.camera,com.motorola.camera3,com.asus.camera

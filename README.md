@@ -10,7 +10,7 @@ A very small Zygisk module that installs **no hooks**. It sets
 mount namespace and removes clearly module-owned mounts there (RVHC/Morphe
 binds, hybrid overlays, `/data/adb/modules`, Magisk/APatch/KSU/LSPosed/Riru
 paths). The companion reads the config itself, so changes take effect without a
-rebuild — also for additional users/profiles. Afterwards the module unloads
+rebuild - also for additional users/profiles. Afterwards the module unloads
 itself from the app process.
 
 **The default is `all=1`:** every already installed and every newly installed
@@ -29,15 +29,15 @@ can no longer be read from that app's own mountinfo.
   API and should also work with the ZygiskNext variant on **Magisk** and
   **KernelSU**, but that is **not verified**. Without ZygiskNext (or without the
   ZygiskNext-KSU variant on KernelSU), the module is not loaded at all. Magisk's
-  built-in Zygisk is untested; `FORCE_DENYLIST_UNMOUNT` may behave differently
+  built-in Zygisk is untested. `FORCE_DENYLIST_UNMOUNT` may behave differently
   there.
 - **APatch-specific:** `post-fs-data.sh` self-heals the Duck Detector Exclude
   entry in `/data/adb/ap/package_config` and does nothing else. That file is
-  APatch-only; on Magisk/KernelSU it is absent and the script simply exits with
-  `exit 0`. This does **not** mean those roots have no exclusion mechanism —
+  APatch-only, on Magisk/KernelSU it is absent and the script simply exits with
+  `exit 0`. This does **not** mean those roots have no exclusion mechanism -
   Magisk has its DenyList, KernelSU has app exclude/unmount profiles, and
   ZygiskNext maintains its own denylist. Configure the mechanism of your root
-  manager separately if needed; this module does not write those files.
+  manager separately if needed, this module does not write those files.
 - If an exotic camera/launcher package is missing from `skip_packages`, only that
   app loses its module overlays. No bootloop is expected.
 
@@ -72,7 +72,7 @@ Diagnose (as root):
 ## WebUI
 
 The module ships a small WebUI at `webroot/index.html`. Open it from the manager
-(APatch/KernelSU/Magisk/MMRL — depending on which JS bridge the manager provides:
+(APatch/KernelSU/Magisk/MMRL - depending on which JS bridge the manager provides:
 `ksu.exec`, `apatch.exec`, `magisk.exec`, `mmrl.exec` or `kernelsu.exec`). There you can:
 
 - toggle `all`, `hide_module_mounts`, and `log`,
@@ -84,32 +84,32 @@ The module ships a small WebUI at `webroot/index.html`. Open it from the manager
   German, French, Spanish, Russian, Polish, Chinese, Danish, Finnish, Greek,
   Italian, Japanese, Dutch, Czech, Hindi, Arabic, Brazilian Portuguese and
   Indonesian. It follows the system/WebView language by default and remembers a
-  manual choice; **Auto (system)** restores automatic detection. The menu uses
-  the shared `webroot/i18n.js` helper; each module keeps
+  manual choice. **Auto (system)** restores automatic detection. The menu uses
+  the shared `webroot/i18n.js` helper, each module keeps
   its own dictionary. Arabic switches the WebUI to right-to-left layout.
 
 All input is validated in the browser and passed as **Base64** to
 `tools/webui.sh`. The script checks keys and allowed characters again and writes
 the config atomically with `0600 root:root`, so a package name can never be
-interpreted as shell code. The WebUI is **not tested with every manager** — if no
+interpreted as shell code. The WebUI is **not tested with every manager** - if no
 bridge is found, edit the config directly:
 `su -c 'vi /data/adb/modules/mmfu/config'`.
 
 Package names match exactly or with a `pkg:child` / `pkg_helper` suffix. An entry
 like `com.oneplus.camera` therefore does **not** automatically cover
-`com.oneplus.camera.service`; such names must be added separately.
+`com.oneplus.camera.service`, such names must be added separately.
 
 ## Installation
 
 The module ID is `mmfu`, so all runtime paths live under
-`/data/adb/modules/mmfu/`. Only the filename is abbreviated; the module name is
+`/data/adb/modules/mmfu/`. Only the filename is abbreviated, the module name is
 spelled out as **Mount Mask For Userspace**.
 
 - **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.3.zip`
 - **Magisk / KernelSU:** install the ZIP through the respective manager.
 - Reboot afterwards. The module requires ZygiskNext (the ZygiskNext-KSU variant
   on KernelSU). If you used an older mount-hiding module, disable/remove it
-  beforehand; Mount Mask For Userspace replaces it.
+  beforehand. Mount Mask For Userspace replaces it.
 - On APatch the Exclude entry for Duck Detector is self-healed at boot if
   missing. On Magisk/KernelSU you may need to maintain the DenyList separately.
 
