@@ -82,10 +82,11 @@ The module ships a small WebUI at `webroot/index.html`. Open it from the manager
 - restore the release defaults with **Release Default**,
 - switch the whole UI with the **🌐 language button** at the top right: English,
   German, French, Spanish, Russian, Polish, Chinese, Danish, Finnish, Greek,
-  Italian, Japanese, Dutch and Czech. It follows the system/WebView language by
-  default and remembers a manual choice; **Auto (system)** restores automatic
-  detection. The menu uses the shared `webroot/i18n.js` helper; each module keeps
-  its own dictionary.
+  Italian, Japanese, Dutch, Czech, Hindi, Arabic, Brazilian Portuguese and
+  Indonesian. It follows the system/WebView language by default and remembers a
+  manual choice; **Auto (system)** restores automatic detection. The menu uses
+  the shared `webroot/i18n.js` helper; each module keeps
+  its own dictionary. Arabic switches the WebUI to right-to-left layout.
 
 All input is validated in the browser and passed as **Base64** to
 `tools/webui.sh`. The script checks keys and allowed characters again and writes
@@ -104,7 +105,7 @@ The module ID is `mmfu`, so all runtime paths live under
 `/data/adb/modules/mmfu/`. Only the filename is abbreviated; the module name is
 spelled out as **Mount Mask For Userspace**.
 
-- **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.2.zip`
+- **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.3.zip`
 - **Magisk / KernelSU:** install the ZIP through the respective manager.
 - Reboot afterwards. The module requires ZygiskNext (the ZygiskNext-KSU variant
   on KernelSU). If you used an older mount-hiding module, disable/remove it
