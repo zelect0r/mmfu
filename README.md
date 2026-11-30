@@ -4,6 +4,8 @@
 
 *Release 1.1.*
 
+> **MMRL:** Please use [MMRL v34016](https://github.com/MMRLApp/MMRL/releases/tag/v34016) with [ZAMR](https://github.com/zelect0r/zamr) (MMRL base URL: https://zelect0r.github.io/zamr/). Other MMRL versions are currently broken.
+
 A very small Zygisk module that installs **no hooks**. It sets
 `zygisk::FORCE_DENYLIST_UNMOUNT` for every app process that is not listed in
 `skip_packages`. A root companion waits for the app to switch to its private
