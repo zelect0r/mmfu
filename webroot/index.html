@@ -5,34 +5,351 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mount Mask For Userspace</title>
 <style>
-  body{font:14px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#121417;color:#e8eaed}
+  *{box-sizing:border-box}
+  body[data-accent="blue"]{--seed:#4a8fe7;--accent:#4a8fe7;--accent-soft:rgba(74,143,231,.14);--accent-border:rgba(74,143,231,.32);--accent-ink:#1b4f8f}
+  body[data-accent="green"]{--seed:#43b581;--accent:#43b581;--accent-soft:rgba(67,181,129,.14);--accent-border:rgba(67,181,129,.32);--accent-ink:#1e6b4c}
+  body[data-accent="red"]{--seed:#e3594f;--accent:#e3594f;--accent-soft:rgba(227,89,79,.14);--accent-border:rgba(227,89,79,.32);--accent-ink:#8f241d}
+  body[data-accent="purple"]{--seed:#9b6fd6;--accent:#9b6fd6;--accent-soft:rgba(155,111,214,.14);--accent-border:rgba(155,111,214,.32);--accent-ink:#5c2f96}
+  body[data-accent="orange"]{--seed:#ee8b2d;--accent:#ee8b2d;--accent-soft:rgba(238,139,45,.14);--accent-border:rgba(238,139,45,.32);--accent-ink:#91450c}
+  body[data-accent="cyan"]{--seed:#31b6c9;--accent:#31b6c9;--accent-soft:rgba(49,182,201,.14);--accent-border:rgba(49,182,201,.32);--accent-ink:#0e5e6a}
+  body[data-accent="pink"]{--seed:#e5659b;--accent:#e5659b;--accent-soft:rgba(229,101,155,.14);--accent-border:rgba(229,101,155,.32);--accent-ink:#93204f}
+  body[data-accent="yellow"]{--seed:#e9c031;--accent:#e9c031;--accent-soft:rgba(233,192,49,.14);--accent-border:rgba(233,192,49,.32);--accent-ink:#7a5d08}
+  body[data-accent="teal"]{--seed:#26b2a3;--accent:#26b2a3;--accent-soft:rgba(38,178,163,.14);--accent-border:rgba(38,178,163,.32);--accent-ink:#075e57}
+  body[data-accent="indigo"]{--seed:#5b7bd6;--accent:#5b7bd6;--accent-soft:rgba(91,123,214,.14);--accent-border:rgba(91,123,214,.32);--accent-ink:#26387f}
+  body[data-accent="slate"]{--seed:#6d83a0;--accent:#6d83a0;--accent-soft:rgba(109,131,160,.14);--accent-border:rgba(109,131,160,.32);--accent-ink:#333f52}
+  body[data-accent="lime"]{--seed:#9dc036;--accent:#9dc036;--accent-soft:rgba(157,192,54,.14);--accent-border:rgba(157,192,54,.32);--accent-ink:#546a0a}
+  body[data-accent="brown"]{--seed:#b47a52;--accent:#b47a52;--accent-soft:rgba(180,122,82,.14);--accent-border:rgba(180,122,82,.32);--accent-ink:#6b3a1d}
+  body[data-accent="magenta"]{--seed:#c64f9e;--accent:#c64f9e;--accent-soft:rgba(198,79,158,.14);--accent-border:rgba(198,79,158,.32);--accent-ink:#7a1758}
+  body[data-accent="mint"]{--seed:#3ecfa6;--accent:#3ecfa6;--accent-soft:rgba(62,207,166,.14);--accent-border:rgba(62,207,166,.32);--accent-ink:#0e6b52}
+  body[data-accent="crimson"]{--seed:#d94f6c;--accent:#d94f6c;--accent-soft:rgba(217,79,108,.14);--accent-border:rgba(217,79,108,.32);--accent-ink:#8a1429}
+
+  /* Material 3 color roles derived from mode + accent seed. */
+  body{
+    --seed:#7894b8;--accent:#7894b8;--accent-ink:#3d5f85;
+    --md-surface:#141619;--md-on-surface:#e6e2e8;
+    --md-surface-variant:#2c3037;--md-on-surface-variant:#c4c7ce;
+    --md-surface-container:#1d2024;--md-surface-container-high:#262a30;
+    --md-outline:#7a7d82;--md-outline-variant:#383c42;
+    --md-shadow:rgba(0,0,0,.32);--md-scrim:rgba(0,0,0,.65);
+    --md-primary:#a8bacf;--md-primary:color-mix(in srgb,var(--seed) 76%,#ffffff);
+    --md-on-primary:#0d131a;
+    --md-primary-container:#2b3440;--md-primary-container:color-mix(in srgb,var(--seed) 24%,#1d2024);
+    --md-on-primary-container:#dce6f3;--md-on-primary-container:color-mix(in srgb,var(--seed) 62%,#ffffff);
+    --md-ok:#81c995;--md-ok-bg:#1b3822;
+    --md-warn:#fdd663;--md-warn-bg:#382f1b;
+    --md-error:#f28b82;--md-on-error:#3b0907;
+    --md-error-container:#5c191a;--md-on-error-container:#ffd9d6;
+    font:14px/1.5 system-ui,sans-serif;margin:0;padding:14px;
+    background:var(--md-surface);color:var(--md-on-surface);
+    max-width:100%;overflow-x:hidden;
+  }
+  body[data-theme="light"]{
+    --md-surface:#fbf9fc;--md-on-surface:#1c1b1f;
+    --md-surface-variant:#e5dfe9;--md-on-surface-variant:#49454f;
+    --md-surface-container:#f3eff6;--md-surface-container-high:#ebe6ef;
+    --md-outline:#79747e;--md-outline-variant:#cac4d0;
+    --md-shadow:rgba(28,27,31,.12);--md-scrim:rgba(28,27,31,.42);
+    --md-primary:var(--accent-ink);--md-primary:color-mix(in srgb,var(--seed) 55%,#1c1b1f);
+    --md-on-primary:#ffffff;
+    --md-primary-container:#e6eef7;--md-primary-container:color-mix(in srgb,var(--seed) 16%,#ffffff);
+    --md-on-primary-container:var(--accent-ink);--md-on-primary-container:color-mix(in srgb,var(--seed) 38%,#1c1b1f);
+    --md-ok:#137333;--md-ok-bg:#e6f4ea;
+    --md-warn:#9a5500;--md-warn-bg:#fef7e0;
+    --md-error:#c5221f;--md-on-error:#ffffff;
+    --md-error-container:#fce8e6;--md-on-error-container:#8c1d18;
+  }
+  body[data-theme="amoled"]{
+    --md-surface:#000000;--md-on-surface:#e6e1e5;
+    --md-surface-variant:#1c1e23;--md-on-surface-variant:#c4c7ce;
+    --md-surface-container:#0c0d0f;--md-surface-container-high:#16181c;
+    --md-outline:#5f6368;--md-outline-variant:#2a2d32;
+    --md-shadow:rgba(0,0,0,.70);--md-scrim:rgba(0,0,0,.85);
+    --md-primary-container:#1f2630;--md-primary-container:color-mix(in srgb,var(--seed) 22%,#0c0d0f);
+    --md-on-primary-container:#dce6f3;--md-on-primary-container:color-mix(in srgb,var(--seed) 64%,#ffffff);
+    --md-ok:#81c995;--md-ok-bg:#0d2a13;
+    --md-warn:#fdd663;--md-warn-bg:#2b2418;
+    --md-error:#f28b82;--md-on-error:#3b0907;
+    --md-error-container:#4a1314;--md-on-error-container:#ffd9d6;
+  }
+
+  body{transition:background-color .25s ease,color .25s ease}
+
   .top{display:flex;gap:10px;align-items:flex-start}
   .brand{flex:1;min-width:0}
-  h1{font-size:18px;margin:0 0 4px}
-  .sub{color:#9aa0a6;margin-bottom:16px}
-  label{display:block;margin:12px 0 4px;color:#bdc1c6}
-  input[type=text],textarea{width:100%;box-sizing:border-box;background:#1e2126;color:#e8eaed;border:1px solid #3c4043;border-radius:6px;padding:8px}
-  textarea{min-height:130px;resize:vertical;font-family:monospace;font-size:12px}
-  .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-  button{background:#3b82f6;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
-  button.sec{background:#3c4043}
-  button:disabled{opacity:.5;cursor:default}
-  .langbar{position:relative;flex:0 0 auto;margin-left:auto}
-  #btnLang{background:#3c4043;font-size:13px;padding:7px 10px;white-space:nowrap}
+  h1{font-size:18px;margin:0 0 4px;letter-spacing:-.01em;overflow-wrap:anywhere}
+  h2{font-size:14px;font-weight:700;letter-spacing:.03em;margin:18px 0 8px;color:var(--md-on-surface)}
+  .sub{color:var(--md-on-surface-variant);margin-bottom:14px;overflow-wrap:anywhere}
+  p{margin:6px 0;overflow-wrap:anywhere}
+  code{background:var(--md-surface-container-high);border:1px solid var(--md-outline-variant);
+       color:var(--md-on-surface);padding:1px 5px;border-radius:6px;
+       overflow-wrap:anywhere;word-break:break-word}
+
+  .langbar{position:relative;flex:0 0 auto;margin-left:auto;
+           display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .langwrap,.themewrap,.accentwrap{position:relative}
+  #btnTheme,#btnLang,#btnAccent{
+    background:var(--md-surface-container-high);color:var(--md-on-surface);
+    border:1px solid var(--md-outline-variant);border-radius:999px;
+    min-height:34px;padding:6px 12px;font-size:13px;font-weight:500;
+    white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  #btnTheme:hover:not([disabled]),#btnLang:hover:not([disabled]),#btnAccent:hover:not([disabled]){
+    background:var(--md-surface-variant);
+    background:color-mix(in srgb,var(--md-on-surface) 8%,var(--md-surface-container-high))}
+  #btnTheme .mini-icon,#btnLang .mini-icon,#btnAccent .mini-icon{display:inline-flex;
+             align-items:center;justify-content:center}
+  #btnAccent::after{content:"";width:9px;height:9px;border-radius:50%;
+                    background:var(--accent,#7894b8);margin-left:1px;
+                    box-shadow:0 0 0 1px var(--md-outline-variant)}
   .langmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;
-            background:#1e2126;border:1px solid #3c4043;border-radius:8px;
+            background:var(--md-surface-container-high);color:var(--md-on-surface);
+            border:1px solid var(--md-outline-variant);border-radius:14px;
             padding:6px;min-width:170px;max-height:60vh;overflow:auto;
-            box-shadow:0 6px 20px rgba(0,0,0,.55)}
+            box-shadow:0 8px 24px var(--md-shadow)}
   .langmenu[hidden]{display:none!important}
-  .langmenu button{display:block;width:100%;text-align:left;background:transparent;
-                   padding:7px 10px;font-size:13px;border-radius:5px}
-  .langmenu button:hover{background:#2a2d31}
-  .langmenu button.active{background:#3b82f6;color:#fff}
-  .checks{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
-  .checks label{margin:0;display:flex;gap:6px;align-items:center}
-  #msg{margin-top:14px;white-space:pre-wrap;color:#9aa0a6}
-  .ok{color:#81c995}.err{color:#f28b82}
-  code{background:#1e2126;padding:1px 4px;border-radius:4px}
+  .langmenu button{display:block;width:100%;min-height:36px;text-align:center;
+                   background:transparent;color:inherit;border-radius:8px;
+                   padding:7px 10px;font-size:13px;font-weight:500}
+  .langmenu button:hover:not([disabled]){
+    background:var(--md-surface-variant);
+    background:color-mix(in srgb,var(--md-on-surface) 8%,transparent)}
+  .langmenu button.active{background:var(--md-primary-container);color:var(--md-on-primary-container);
+                          font-weight:600}
+  #accentMenu button{display:flex;align-items:center;gap:8px;text-align:left}
+  .menu-dot{width:10px;height:10px;flex:0 0 10px;border-radius:50%;
+            background:#7894b8;box-shadow:0 0 0 1px var(--md-outline)}
+  .menu-dot[data-accent="blue"]{background:#4a8fe7}
+  .menu-dot[data-accent="green"]{background:#43b581}
+  .menu-dot[data-accent="red"]{background:#e3594f}
+  .menu-dot[data-accent="purple"]{background:#9b6fd6}
+  .menu-dot[data-accent="orange"]{background:#ee8b2d}
+  .menu-dot[data-accent="cyan"]{background:#31b6c9}
+  .menu-dot[data-accent="pink"]{background:#e5659b}
+  .menu-dot[data-accent="yellow"]{background:#e9c031}
+  .menu-dot[data-accent="teal"]{background:#26b2a3}
+  .menu-dot[data-accent="indigo"]{background:#5b7bd6}
+  .menu-dot[data-accent="slate"]{background:#6d83a0}
+  .menu-dot[data-accent="lime"]{background:#9dc036}
+  .menu-dot[data-accent="brown"]{background:#b47a52}
+  .menu-dot[data-accent="magenta"]{background:#c64f9e}
+  .menu-dot[data-accent="mint"]{background:#3ecfa6}
+  .menu-dot[data-accent="crimson"]{background:#d94f6c}
+  .menu-check{margin-left:auto;opacity:0;font-weight:800}
+  #accentMenu button.active .menu-check{opacity:1}
+
+  .row{display:flex;gap:10px;align-items:center;justify-content:center;
+       text-align:center;margin-top:10px;flex-wrap:wrap}
+  .row>button{flex:0 1 auto;min-width:0}
+  .row.top-actions>button{flex:0 1 auto}
+  .row>select,.row>input{text-align:center}
+  .row-label{text-align:left;margin-top:10px;color:var(--md-on-surface-variant);font-size:13px;font-weight:500}
+  .row.center{justify-content:center}
+
+  button{background:var(--md-primary-container);color:var(--md-on-primary-container);
+         border:0;border-radius:999px;padding:12px 20px;cursor:pointer;
+         max-width:100%;white-space:normal;line-height:1.3;font-size:14px;font-weight:600;
+         text-align:center;position:relative;min-height:46px;
+         transition:background-color .16s ease,filter .16s ease,transform .12s ease}
+  button[data-icon]{padding:12px 18px 12px 46px;text-align:left}
+  button[data-icon]::before{
+    content:attr(data-icon);position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border-radius:50%;
+    background:rgba(255,255,255,.14);background:color-mix(in srgb,currentColor 14%,transparent);
+    color:inherit;display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,sans-serif;font-size:14px;font-weight:700;line-height:1}
+  button:hover:not([disabled]){filter:brightness(1.06);
+    background:var(--md-primary-container);
+    background:color-mix(in srgb,var(--md-on-primary-container) 8%,var(--md-primary-container))}
+  button:active:not([disabled]){transform:scale(.99)}
+  button:disabled{opacity:.5;cursor:default}
+  button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{
+    outline:2px solid var(--md-primary);outline-offset:2px}
+
+  #btnDisable.armed{background:var(--md-error);color:var(--md-on-error)}
+  #btnDisable.armed:hover:not([disabled]){
+    background:var(--md-error);
+    background:color-mix(in srgb,var(--md-on-error) 10%,var(--md-error))}
+  #btnOtaCancel,#btnLosCancel,#btnGappsCancel,#btnSysupdCancel,#btnLosupdCancel,#confirmCancel{
+    background:var(--md-error-container);color:var(--md-on-error-container)}
+  #btnOtaCancel:hover:not([disabled]),#btnLosCancel:hover:not([disabled]),
+  #btnGappsCancel:hover:not([disabled]),#btnSysupdCancel:hover:not([disabled]),
+  #btnLosupdCancel:hover:not([disabled]),#confirmCancel:hover:not([disabled]){
+    background:var(--md-error-container);
+    background:color-mix(in srgb,var(--md-on-error-container) 10%,var(--md-error-container))}
+
+  .payload-tools select,.payload-tools input{
+    background:var(--md-surface-container-high);color:var(--md-on-surface);
+    border:1px solid var(--md-outline);border-radius:10px;padding:9px 12px;
+    font-size:14px;min-height:40px;max-width:100%;min-width:0;
+    transition:border-color .18s ease,background-color .18s ease}
+  .payload-tools select:focus,.payload-tools input:focus{border-color:var(--md-primary)}
+  .payload-tools select{flex:1 1 260px}
+  .payload-tools input{flex:1 1 180px}
+  .payload-checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px}
+  .gpkg{display:inline-block;background:var(--md-surface-container-high);
+        border:1px solid var(--md-outline-variant);border-radius:999px;
+        padding:3px 10px;font-size:12px;font-family:monospace;
+        overflow-wrap:anywhere;max-width:100%}
+  .payload-checks label{display:inline-flex;align-items:center;gap:6px;
+           font-size:14px;white-space:nowrap;color:var(--md-on-surface)}
+  .payload-checks input{flex:0 0 auto;min-width:0;min-height:0;accent-color:var(--md-primary)}
+
+  #status{background:var(--md-surface-container);border:1px solid var(--md-outline-variant);
+          color:var(--md-on-surface);border-radius:16px;padding:10px 14px;
+          font-size:12px;margin-top:10px;max-width:100%}
+  #raw{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--md-on-surface-variant)}
+  #msg{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--md-on-surface-variant)}
+  .ok{color:var(--md-ok)}.err{color:var(--md-error)}
+  .toast{position:fixed;left:50%;bottom:18px;z-index:30;
+         transform:translate(-50%,12px);opacity:0;pointer-events:none;
+         max-width:min(92vw,520px);padding:10px 16px;border-radius:12px;
+         background:var(--md-surface-container-high);border:1px solid var(--md-outline-variant);
+         color:var(--md-on-surface);box-shadow:0 8px 24px var(--md-shadow);
+         overflow-wrap:anywhere;transition:opacity .18s ease,transform .18s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  details{margin-top:10px;padding:0;border:1px solid var(--md-outline-variant);
+          border-radius:16px;background:var(--md-surface-container);overflow:hidden;
+          transition:border-color .2s ease,background-color .2s ease}
+  details[open]{border-color:var(--md-outline)}
+  details>:not(summary){margin-left:14px;margin-right:14px}
+  details>:nth-child(2){margin-top:12px}
+  details>:last-child{margin-bottom:14px}
+  details .row{flex-direction:column;align-items:stretch;gap:8px;text-align:left;margin-top:8px}
+  details .row[hidden]{display:none}
+  details .row>button{display:block;width:100%;flex:1 1 auto;padding-left:48px;padding-right:16px;text-align:left}
+  details .row>button[hidden]{display:none}
+  details .row>select,details .row>input{width:100%;flex:1 1 auto;text-align:left}
+  summary{cursor:pointer;color:var(--md-primary)}
+  summary.secbtn{
+    position:relative;display:block;margin:0;padding:14px 44px 14px 52px;
+    border-radius:0;min-height:52px;background:transparent;color:var(--md-on-surface);
+    font-weight:600;font-size:15px;line-height:1.3;white-space:normal;
+    cursor:pointer;text-align:left;list-style:none;transition:background-color .16s ease}
+  summary.secbtn::-webkit-details-marker{display:none}
+  summary.secbtn::before{
+    content:attr(data-icon);position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;
+    background:var(--md-primary-container);color:var(--md-on-primary-container);
+    display:flex;align-items:center;justify-content:center;
+    font-family:system-ui,sans-serif;font-size:14px;font-weight:700;line-height:1}
+  summary.secbtn::after{
+    content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);
+    font-size:20px;line-height:1;color:var(--md-primary);opacity:.9;
+    transition:transform .18s ease}
+  summary.secbtn:hover{
+    background:var(--md-surface-container-high);
+    background:color-mix(in srgb,var(--md-on-surface) 6%,var(--md-surface-container))}
+  details[open]>summary.secbtn{
+    border-bottom:1px solid var(--md-outline-variant);
+    background:var(--md-surface-container-high)}
+  details[open]>summary.secbtn::after{transform:translateY(-50%) rotate(90deg)}
+
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600;
+        margin-left:6px;vertical-align:middle;transition:background-color .18s ease,color .18s ease}
+  .pill.on{background:var(--md-ok-bg);color:var(--md-ok)}
+  .pill.off{background:var(--md-error-container);color:var(--md-on-error-container)}
+  .drow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+        padding:5px 0;border-bottom:1px solid var(--md-outline-variant)}
+  .drow:last-child{border-bottom:0}
+  .drow .k{color:var(--md-on-surface-variant);flex:0 0 auto;white-space:nowrap}
+  .drow .v{font-family:monospace;text-align:right;overflow-wrap:anywhere;min-width:0}
+  .drow .v.pass{color:var(--md-ok)}.drow .v.fail{color:var(--md-error)}
+  .drow .v.warn{color:var(--md-warn)}.drow .v.skip{color:var(--md-on-surface-variant)}
+  #doctorVerdict{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:600}
+  #doctorVerdict:empty{display:none}
+  #doctorVerdict.good{background:var(--md-ok-bg);color:var(--md-ok)}
+  #doctorVerdict.bad{background:var(--md-error-container);color:var(--md-on-error-container)}
+  #doctorVerdict.warn{background:var(--md-warn-bg);color:var(--md-warn)}
+
+  .modal{position:fixed;inset:0;background:var(--md-scrim);display:none;
+         align-items:center;justify-content:center;padding:16px;z-index:10;
+         transition:background-color .2s ease}
+  .modal.show{display:flex}
+  .modal[hidden]{display:none!important}
+  .card{background:var(--md-surface-container);border:1px solid var(--md-outline-variant);
+        color:var(--md-on-surface);border-radius:24px;padding:22px;
+        max-width:560px;width:100%;margin:0;box-shadow:0 12px 32px var(--md-shadow);
+        transition:opacity .18s ease,transform .18s ease}
+  .card h3{font-size:18px;margin:0 0 8px;overflow-wrap:anywhere}
+  .card p{margin:0;color:var(--md-on-surface-variant);overflow-wrap:anywhere;word-break:break-word}
+  .card .row{display:flex;flex-direction:row;justify-content:flex-end;gap:10px;margin-top:18px}
+  .card .row button{width:auto;flex:1 1 0;min-width:110px;min-height:46px;font-size:15px}
+  #confirmOk{order:1;max-width:220px}
+
+  @media (min-width:600px){
+    body{max-width:820px;margin:0 auto;padding:20px;font-size:16px;line-height:1.55}
+    h1{font-size:22px}
+    h2{font-size:17px}
+    button{font-size:15px;min-height:48px}
+    #status{font-size:14px;padding:12px 16px}
+    details>:not(summary){margin-left:16px;margin-right:16px}
+    summary.secbtn{padding:16px 48px 16px 56px;min-height:56px;font-size:16px}
+    summary.secbtn::before{width:30px;height:30px;font-size:15px}
+    .card{padding:24px}
+    .card h3{font-size:20px}
+    .card p{font-size:16px}
+    .card .row button{font-size:16px;min-height:48px}
+  }
+  @media (max-width:420px){
+    body{padding:10px}
+    #status{font-size:11px;padding:10px 12px}
+    button{min-height:44px;font-size:13px}
+    details>:not(summary){margin-left:12px;margin-right:12px}
+    summary.secbtn{padding:13px 40px 13px 48px;min-height:48px;font-size:14px}
+    summary.secbtn::before{left:10px;width:26px;height:26px;font-size:13px}
+    .card{padding:16px;border-radius:20px}
+    .card .row{gap:8px}
+    .card .row button{min-width:0;font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+  /* Accent-tinted scrollbars, subtle on every theme. WebKit pseudo-elements
+     cover the Android WebView; scrollbar-color is the modern fallback. */
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--seed) 35%,var(--md-surface-container-high));
+    border-radius:999px;border:2px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--seed) 55%,var(--md-surface-container-high));
+    border-radius:999px;border:2px solid transparent;background-clip:content-box}
+  *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--seed) 35%,var(--md-surface-container-high)) transparent}
+
+  /* Raw helper output: key/value highlighting, line roles and monospace. */
+  .raw-line{display:block;white-space:pre-wrap;min-height:1em;font-family:monospace}
+  .raw-line.raw-ok{color:var(--md-ok)}
+  .raw-line.raw-err{color:var(--md-error)}
+  .raw-key{color:var(--md-primary);font-weight:600}
+  .raw-val{color:var(--md-on-surface-variant)}
+  /* Progress bar with percent for downloads and flashes. */
+  .pg{display:block;position:relative;height:12px;margin-top:6px;border-radius:999px;overflow:hidden;background:var(--md-surface-container-high)}
+  .pg>i{display:block;height:100%;width:0%;border-radius:999px;background:var(--md-primary);transition:width .25s ease}
+  .pg-text{font-size:12px;color:var(--md-on-surface-variant)}
+  /* mmfu extras: checkbox chips, fields and the skip-list input row. */
+  .checks{display:flex;gap:10px 14px;flex-wrap:wrap;margin:14px 0}
+  .checks label{display:inline-flex;align-items:center;gap:8px;font-size:14px;
+                color:var(--md-on-surface);cursor:pointer;user-select:none;
+                background:var(--md-surface-container);border:1px solid var(--md-outline-variant);
+                border-radius:999px;padding:10px 16px;min-height:44px;
+                transition:background-color .16s ease,border-color .16s ease}
+  .checks label:hover{border-color:var(--md-outline)}
+  .checks input{accent-color:var(--md-primary);width:18px;height:18px;flex:0 0 auto;margin:0}
+  .field{margin-top:16px}
+  .field>label{display:block;margin-bottom:6px;color:var(--md-on-surface-variant);
+               font-size:13px;font-weight:500}
+  .field input[type=text],.field textarea{
+    background:var(--md-surface-container-high);color:var(--md-on-surface);
+    border:1px solid var(--md-outline);border-radius:12px;padding:10px 12px;
+    font-size:14px;min-height:44px;width:100%;box-sizing:border-box;
+    transition:border-color .18s ease,background-color .18s ease;
+    max-width:100%;min-width:0}
+  .field textarea{min-height:130px;resize:vertical;font-family:monospace;font-size:12px;line-height:1.45}
+  .field input:focus,.field textarea:focus{border-color:var(--md-primary);outline:none}
+  #add{flex:1 1 220px;background:var(--md-surface-container-high);color:var(--md-on-surface);
+       border:1px solid var(--md-outline);border-radius:999px;padding:10px 14px;
+       font-size:14px;min-height:44px;min-width:0;
+       transition:border-color .18s ease}
+  #add:focus{border-color:var(--md-primary);outline:none}
+  [dir="rtl"] .langbar{margin-left:0;margin-right:auto}
 </style>
 </head>
 <body>
@@ -42,8 +359,18 @@
     <div class="sub" data-i18n="sub">Live config - changes take effect on the next app start, no reboot needed.</div>
   </div>
   <div class="langbar">
-    <button class="sec" id="btnLang" type="button" aria-haspopup="true" aria-expanded="false">🌐 EN</button>
-    <div id="langMenu" class="langmenu" hidden></div>
+    <div class="langwrap">
+      <button class="sec" id="btnLang" type="button" aria-haspopup="true" aria-expanded="false">🌐 EN</button>
+      <div id="langMenu" class="langmenu" hidden></div>
+    </div>
+    <div class="themewrap">
+      <button class="sec" id="btnTheme" type="button" aria-haspopup="true" aria-expanded="false">🌙 Dark</button>
+      <div id="themeMenu" class="langmenu" hidden></div>
+    </div>
+    <div class="accentwrap">
+      <button class="sec" id="btnAccent" type="button" aria-haspopup="true" aria-expanded="false">🎨 Blue</button>
+      <div id="accentMenu" class="langmenu" hidden></div>
+    </div>
   </div>
 </div>
 
@@ -53,21 +380,25 @@
   <label><input type="checkbox" id="log"> <span data-i18n="debugLog">Debug log</span></label>
 </div>
 
-<label for="targets" data-i18n="targetsLabel">targets (only used with <code>all=0</code>)</label>
-<input type="text" id="targets" spellcheck="false">
+<div class="field">
+  <label for="targets" data-i18n="targetsLabel">targets (only used with <code>all=0</code>)</label>
+  <input type="text" id="targets" spellcheck="false">
+</div>
 
-<label for="skip" data-i18n="skipLabel">skip_packages (never cleaned)</label>
-<textarea id="skip" spellcheck="false"></textarea>
-
-<div class="row">
-  <input type="text" id="add" placeholder="e.g. com.myvendor.camera" spellcheck="false">
-  <button class="sec" id="btnAdd" data-i18n="add">Add to skip list</button>
+<div class="field">
+  <label for="skip" data-i18n="skipLabel">skip_packages (never cleaned)</label>
+  <textarea id="skip" spellcheck="false"></textarea>
 </div>
 
 <div class="row">
-  <button id="btnLoad" data-i18n="load">Load</button>
-  <button id="btnSave" data-i18n="save">Save</button>
-  <button class="sec" id="btnReset" data-i18n="reset">Release default</button>
+  <input type="text" id="add" placeholder="e.g. com.myvendor.camera" spellcheck="false">
+  <button class="sec" data-icon="+" id="btnAdd" data-i18n="add">Add to skip list</button>
+</div>
+
+<div class="row">
+  <button data-icon="↻" id="btnLoad" data-i18n="load">Load</button>
+  <button data-icon="⇩" id="btnSave" data-i18n="save">Save</button>
+  <button class="sec" data-icon="↺" id="btnReset" data-i18n="reset">Release default</button>
 </div>
 
 <div id="msg"></div>
@@ -75,284 +406,1041 @@
 <script src="i18n.js"></script>
 <script>
 const I18N = {
-en:{
- sub:`Live config - changes take effect on the next app start, no reboot needed.`,
- lang:`Language`, auto:`Auto (system)`,
- cleanAll:`Clean all apps (<code>all=1</code>)`, removeMounts:`Remove module mounts`, debugLog:`Debug log`,
- targetsLabel:`targets (only used with <code>all=0</code>)`, skipLabel:`skip_packages (never cleaned)`, placeholder:`e.g. com.myvendor.camera`,
- add:`Add to skip list`, load:`Load`, save:`Save`, reset:`Release default`,
- noBridge:`No root WebUI bridge found. Open this WebUI from the manager (APatch/KernelSU/Magisk/MMRL).`,
- readErr:`Could not read the config.`, loaded:`Loaded.`, saveFailed:`Save failed: %s`,
- saved:`Saved. Takes effect the next time the affected apps start.`,
- invalidName:`Invalid package name.`, invalidIn:`Invalid package name in %s: %s`,
- added:`%s is now in skip_packages - not saved yet.`,
- resetConfirm:`Reset config to the release default (all=1)?`
-},
-de:{
- sub:`Live-Konfiguration - Änderungen wirken beim nächsten App-Start, kein Neustart nötig.`,
- lang:`Sprache`, auto:`Automatisch (System)`,
- cleanAll:`Alle Apps bereinigen (<code>all=1</code>)`, removeMounts:`Modul-Mounts entfernen`, debugLog:`Debug-Log`,
- targetsLabel:`targets (nur bei <code>all=0</code> verwendet)`, skipLabel:`skip_packages (nie bereinigt)`, placeholder:`z. B. com.myvendor.camera`,
- add:`Zur Skip-Liste hinzufügen`, load:`Laden`, save:`Speichern`, reset:`Release-Default`,
- noBridge:`Keine Root-WebUI-Bridge gefunden. WebUI aus APatch, KernelSU, Magisk oder MMRL öffnen.`,
- readErr:`Konfiguration konnte nicht gelesen werden.`, loaded:`Geladen.`, saveFailed:`Speichern fehlgeschlagen: %s`,
- saved:`Gespeichert. Wirkt beim nächsten Start der betroffenen Apps.`,
- invalidName:`Ungültiger Paketname.`, invalidIn:`Ungültiger Paketname in %s: %s`,
- added:`%s ist jetzt in skip_packages - noch nicht gespeichert.`,
- resetConfirm:`Konfiguration auf den Release-Default zurücksetzen (all=1)?`
-},
-fr:{
- sub:`Configuration en direct - les changements prennent effet au prochain démarrage d'app, sans redémarrage.`,
- lang:`Langue`, auto:`Auto (système)`,
- cleanAll:`Nettoyer toutes les applications (<code>all=1</code>)`, removeMounts:`Supprimer les mounts du module`, debugLog:`Journal de débogage`,
- targetsLabel:`targets (utilisé seulement avec <code>all=0</code>)`, skipLabel:`skip_packages (jamais nettoyés)`, placeholder:`ex. com.myvendor.camera`,
- add:`Ajouter à la liste skip`, load:`Charger`, save:`Enregistrer`, reset:`Valeur par défaut`,
- noBridge:`Aucun bridge WebUI root trouvé. Ouvrez cette WebUI depuis APatch, KernelSU, Magisk ou MMRL.`,
- readErr:`Impossible de lire la configuration.`, loaded:`Chargé.`, saveFailed:`Échec de l'enregistrement : %s`,
- saved:`Enregistré. Prend effet au prochain démarrage des applications concernées.`,
- invalidName:`Nom de paquet invalide.`, invalidIn:`Nom de paquet invalide dans %s : %s`,
- added:`%s est maintenant dans skip_packages - pas encore enregistré.`,
- resetConfirm:`Réinitialiser la configuration à la valeur par défaut (all=1) ?`
-},
-es:{
- sub:`Configuración en vivo - los cambios se aplican al iniciar la próxima app, sin reiniciar.`,
- lang:`Idioma`, auto:`Automático (sistema)`,
- cleanAll:`Limpiar todas las apps (<code>all=1</code>)`, removeMounts:`Eliminar mounts del módulo`, debugLog:`Registro de depuración`,
- targetsLabel:`targets (solo se usa con <code>all=0</code>)`, skipLabel:`skip_packages (nunca se limpian)`, placeholder:`p. ej. com.myvendor.camera`,
- add:`Añadir a la lista skip`, load:`Cargar`, save:`Guardar`, reset:`Valor predeterminado`,
- noBridge:`No se encontró ningún bridge WebUI root. Abre esta WebUI desde APatch, KernelSU, Magisk o MMRL.`,
- readErr:`No se pudo leer la configuración.`, loaded:`Cargado.`, saveFailed:`Error al guardar: %s`,
- saved:`Guardado. Se aplica la próxima vez que se inicien las apps afectadas.`,
- invalidName:`Nombre de paquete no válido.`, invalidIn:`Nombre de paquete no válido en %s: %s`,
- added:`%s ya está en skip_packages - aún no guardado.`,
- resetConfirm:`¿Restablecer la configuración al valor predeterminado (all=1)?`
-},
-ru:{
- sub:`Живая конфигурация - изменения вступают в силу при следующем запуске приложения, без перезагрузки.`,
- lang:`Язык`, auto:`Авто (системный)`,
- cleanAll:`Очистить все приложения (<code>all=1</code>)`, removeMounts:`Удалить монты модуля`, debugLog:`Отладочный журнал`,
- targetsLabel:`targets (только при <code>all=0</code>)`, skipLabel:`skip_packages (никогда не очищаются)`, placeholder:`напр. com.myvendor.camera`,
- add:`Добавить в список skip`, load:`Загрузить`, save:`Сохранить`, reset:`Значение по умолчанию`,
- noBridge:`Bridge root WebUI не найден. Откройте WebUI из APatch, KernelSU, Magisk или MMRL.`,
- readErr:`Не удалось прочитать конфигурацию.`, loaded:`Загружено.`, saveFailed:`Ошибка сохранения: %s`,
- saved:`Сохранено. Вступит в силу при следующем запуске затронутых приложений.`,
- invalidName:`Недопустимое имя пакета.`, invalidIn:`Недопустимое имя пакета в %s: %s`,
- added:`%s теперь в skip_packages - ещё не сохранено.`,
- resetConfirm:`Сбросить конфигурацию к значению по умолчанию (all=1)?`
-},
-pl:{
- sub:`Konfiguracja na żywo - zmiany działają przy następnym uruchomieniu aplikacji, bez restartu.`,
- lang:`Język`, auto:`Automatycznie (systemowy)`,
- cleanAll:`Czyść wszystkie aplikacje (<code>all=1</code>)`, removeMounts:`Usuń mounty modułu`, debugLog:`Log debugowania`,
- targetsLabel:`targets (tylko przy <code>all=0</code>)`, skipLabel:`skip_packages (nigdy nie czyszczone)`, placeholder:`np. com.myvendor.camera`,
- add:`Dodaj do listy skip`, load:`Wczytaj`, save:`Zapisz`, reset:`Wartość domyślna`,
- noBridge:`Nie znaleziono bridge'a WebUI root. Otwórz WebUI z APatch, KernelSU, Magisk lub MMRL.`,
- readErr:`Nie udało się odczytać konfiguracji.`, loaded:`Wczytano.`, saveFailed:`Zapis nie powiódł się: %s`,
- saved:`Zapisano. Zadziała przy następnym uruchomieniu odpowiednich aplikacji.`,
- invalidName:`Nieprawidłowa nazwa pakietu.`, invalidIn:`Nieprawidłowa nazwa pakietu w %s: %s`,
- added:`%s jest teraz w skip_packages - jeszcze nie zapisane.`,
- resetConfirm:`Przywrócić konfigurację do wartości domyślnej (all=1)?`
-},
-zh:{
- sub:`实时配置 - 更改在下次启动应用时生效，无需重启。`,
- lang:`语言`, auto:`自动（系统）`,
- cleanAll:`清理所有应用（<code>all=1</code>）`, removeMounts:`移除模块挂载`, debugLog:`调试日志`,
- targetsLabel:`targets（仅在 <code>all=0</code> 时使用）`, skipLabel:`skip_packages（永不清理）`, placeholder:`例如 com.myvendor.camera`,
- add:`添加到跳过列表`, load:`加载`, save:`保存`, reset:`恢复默认值`,
- noBridge:`未找到 Root WebUI 桥接。请从 APatch、KernelSU、Magisk 或 MMRL 打开此 WebUI。`,
- readErr:`无法读取配置。`, loaded:`已加载。`, saveFailed:`保存失败：%s`,
- saved:`已保存。下次启动受影响应用时生效。`,
- invalidName:`无效的包名。`, invalidIn:`%s 中的包名无效：%s`,
- added:`%s 已加入 skip_packages - 尚未保存。`,
- resetConfirm:`将配置恢复为默认值（all=1）？`
-},
-da:{
- sub:`Live-konfiguration - ændringer gælder ved næste app-start, ingen genstart nødvendig.`,
- lang:`Sprog`, auto:`Automatisk (system)`,
- cleanAll:`Ryd alle apps (<code>all=1</code>)`, removeMounts:`Fjern modul-mounts`, debugLog:`Debug-log`,
- targetsLabel:`targets (kun brugt med <code>all=0</code>)`, skipLabel:`skip_packages (bliver aldrig ryddet)`, placeholder:`f.eks. com.myvendor.camera`,
- add:`Føj til skip-liste`, load:`Indlæs`, save:`Gem`, reset:`Standardværdi`,
- noBridge:`Ingen root-WebUI-bro fundet. Åbn denne WebUI fra APatch, KernelSU, Magisk eller MMRL.`,
- readErr:`Kunne ikke læse konfigurationen.`, loaded:`Indlæst.`, saveFailed:`Gem mislykkedes: %s`,
- saved:`Gemt. Gælder næste gang de berørte apps starter.`,
- invalidName:`Ugyldigt pakkenavn.`, invalidIn:`Ugyldigt pakkenavn i %s: %s`,
- added:`%s er nu i skip_packages - endnu ikke gemt.`,
- resetConfirm:`Nulstil konfigurationen til standardværdien (all=1)?`
-},
-fi:{
- sub:`Live-konfiguraatio - muutokset tulevat voimaan seuraavalla sovelluksen käynnistyksellä, ei uudelleenkäynnistystä.`,
- lang:`Kieli`, auto:`Automaattinen (järjestelmä)`,
- cleanAll:`Puhdista kaikki sovellukset (<code>all=1</code>)`, removeMounts:`Poista moduulien mountit`, debugLog:`Debuggausloki`,
- targetsLabel:`targets (vain arvolla <code>all=0</code>)`, skipLabel:`skip_packages (ei koskaan puhdisteta)`, placeholder:`esim. com.myvendor.camera`,
- add:`Lisää ohituslistaan`, load:`Lataa`, save:`Tallenna`, reset:`Oletusarvo`,
- noBridge:`Root-WebUI-siltaa ei löytynyt. Avaa tämä WebUI APatchista, KernelSUsta, Magiskista tai MMRListä.`,
- readErr:`Konfiguraation lukeminen epäonnistui.`, loaded:`Ladattu.`, saveFailed:`Tallennus epäonnistui: %s`,
- saved:`Tallennettu. Tulee voimaan seuraavassa sovellusten käynnistyksessä.`,
- invalidName:`Virheellinen pakettinimi.`, invalidIn:`Virheellinen pakettinimi kohdassa %s: %s`,
- added:`%s on nyt skip_packages-luettelossa - ei vielä tallennettu.`,
- resetConfirm:`Palautetaanko konfiguraatio oletusarvoon (all=1)?`
-},
-el:{
- sub:`Ζωντανή ρύθμιση - οι αλλαγές ισχύουν την επόμενη φορά που θα ξεκινήσει η εφαρμογή, χωρίς επανεκκίνηση.`,
- lang:`Γλώσσα`, auto:`Αυτόματα (σύστημα)`,
- cleanAll:`Καθαρισμός όλων των εφαρμογών (<code>all=1</code>)`, removeMounts:`Αφαίρεση mounts της μονάδας`, debugLog:`Καταγραφή εντοπισμού σφαλμάτων`,
- targetsLabel:`targets (χρησιμοποιείται μόνο με <code>all=0</code>)`, skipLabel:`skip_packages (δεν καθαρίζονται ποτέ)`, placeholder:`π.χ. com.myvendor.camera`,
- add:`Προσθήκη στη λίστα skip`, load:`Φόρτωση`, save:`Αποθήκευση`, reset:`Προεπιλογή`,
- noBridge:`Δεν βρέθηκε γέφυρα WebUI root. Ανοίξτε αυτό το WebUI από APatch, KernelSU, Magisk ή MMRL.`,
- readErr:`Δεν ήταν δυνατή η ανάγνωση της ρύθμισης.`, loaded:`Φορτώθηκε.`, saveFailed:`Η αποθήκευση απέτυχε: %s`,
- saved:`Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα ξεκινήσουν οι επηρεαζόμενες εφαρμογές.`,
- invalidName:`Μη έγκυρο όνομα πακέτου.`, invalidIn:`Μη έγκυρο όνομα πακέτου στο %s: %s`,
- added:`Το %s είναι τώρα στο skip_packages - δεν έχει αποθηκευτεί ακόμη.`,
- resetConfirm:`Επαναφορά της ρύθμισης στην προεπιλογή (all=1).`
-},
-it:{
- sub:`Configurazione live - le modifiche hanno effetto al prossimo avvio dell'app, senza riavvio.`,
- lang:`Lingua`, auto:`Automatico (sistema)`,
- cleanAll:`Pulisci tutte le app (<code>all=1</code>)`, removeMounts:`Rimuovi i mount del modulo`, debugLog:`Log di debug`,
- targetsLabel:`targets (usato solo con <code>all=0</code>)`, skipLabel:`skip_packages (mai puliti)`, placeholder:`es. com.myvendor.camera`,
- add:`Aggiungi alla lista skip`, load:`Carica`, save:`Salva`, reset:`Valore predefinito`,
- noBridge:`Nessun bridge WebUI root trovato. Apri questa WebUI da APatch, KernelSU, Magisk o MMRL.`,
- readErr:`Impossibile leggere la configurazione.`, loaded:`Caricato.`, saveFailed:`Salvataggio non riuscito: %s`,
- saved:`Salvato. Ha effetto al prossimo avvio delle app interessate.`,
- invalidName:`Nome pacchetto non valido.`, invalidIn:`Nome pacchetto non valido in %s: %s`,
- added:`%s è ora in skip_packages - non ancora salvato.`,
- resetConfirm:`Ripristinare la configurazione al valore predefinito (all=1)?`
-},
-ja:{
- sub:`ライブ設定 - 変更は次回アプリ起動時に反映されます。再起動は不要です。`,
- lang:`言語`, auto:`自動（システム）`,
- cleanAll:`すべてのアプリをクリーン（<code>all=1</code>）`, removeMounts:`モジュールのマウントを削除`, debugLog:`デバッグログ`,
- targetsLabel:`targets（<code>all=0</code> の時のみ使用）`, skipLabel:`skip_packages（クリーンしません）`, placeholder:`例: com.myvendor.camera`,
- add:`スキップリストに追加`, load:`読み込み`, save:`保存`, reset:`既定値に戻す`,
- noBridge:`root WebUI ブリッジが見つかりません。APatch、KernelSU、Magisk または MMRL からこの WebUI を開いてください。`,
- readErr:`設定を読み込めませんでした。`, loaded:`読み込みました。`, saveFailed:`保存に失敗しました: %s`,
- saved:`保存しました。次回対象アプリ起動時に反映されます。`,
- invalidName:`無効なパッケージ名です。`, invalidIn:`%s のパッケージ名が無効です: %s`,
- added:`%s を skip_packages に追加しました - まだ保存されていません。`,
- resetConfirm:`設定を既定値（all=1）に戻しますか？`
-},
-nl:{
- sub:`Live-configuratie - wijzigingen gelden bij de volgende app-start, geen herstart nodig.`,
- lang:`Taal`, auto:`Automatisch (systeem)`,
- cleanAll:`Alle apps opschonen (<code>all=1</code>)`, removeMounts:`Module-mounts verwijderen`, debugLog:`Debug-logboek`,
- targetsLabel:`targets (alleen bij <code>all=0</code>)`, skipLabel:`skip_packages (nooit opgeschoond)`, placeholder:`bijv. com.myvendor.camera`,
- add:`Toevoegen aan skip-lijst`, load:`Laden`, save:`Opslaan`, reset:`Standaardwaarde`,
- noBridge:`Geen root-WebUI-brug gevonden. Open deze WebUI via APatch, KernelSU, Magisk of MMRL.`,
- readErr:`Kon de configuratie niet lezen.`, loaded:`Geladen.`, saveFailed:`Opslaan mislukt: %s`,
- saved:`Opgeslagen. Wordt van kracht bij de volgende start van de betreffende apps.`,
- invalidName:`Ongeldige pakketnaam.`, invalidIn:`Ongeldige pakketnaam in %s: %s`,
- added:`%s staat nu in skip_packages - nog niet opgeslagen.`,
- resetConfirm:`Configuratie terugzetten naar de standaardwaarde (all=1)?`
-},
-cs:{
- sub:`Živá konfigurace - změny se projeví při dalším spuštění aplikace, bez restartu.`,
- lang:`Jazyk`, auto:`Automaticky (systém)`,
- cleanAll:`Vyčistit všechny aplikace (<code>all=1</code>)`, removeMounts:`Odebrat mounty modulu`, debugLog:`Ladící protokol`,
- targetsLabel:`targets (pouze s <code>all=0</code>)`, skipLabel:`skip_packages (nikdy nečištěny)`, placeholder:`např. com.myvendor.camera`,
- add:`Přidat do seznamu skip`, load:`Načíst`, save:`Uložit`, reset:`Výchozí hodnota`,
- noBridge:`Nenalezen root WebUI bridge. Otevřete tuto WebUI z APatch, KernelSU, Magisk nebo MMRL.`,
- readErr:`Konfiguraci se nepodařilo načíst.`, loaded:`Načteno.`, saveFailed:`Uložení selhalo: %s`,
- saved:`Uloženo. Projeví se při dalším spuštění dotčených aplikací.`,
- invalidName:`Neplatný název balíčku.`, invalidIn:`Neplatný název balíčku v %s: %s`,
- added:`%s je nyní v skip_packages - zatím neuloženo.`,
- resetConfirm:`Obnovit konfiguraci na výchozí hodnotu (all=1)?`
-},
-hi:{
- sub:`लाइव कॉन्फ़िग - बदलाव अगले ऐप स्टार्ट से लागू होते हैं, रीबूट की ज़रूरत नहीं।`,
- lang:`भाषा`,
- auto:`स्वतः (सिस्टम)`,
- cleanAll:`सभी ऐप्स साफ़ करें (<code>all=1</code>)`,
- removeMounts:`मॉड्यूल माउंट हटाएँ`,
- debugLog:`डिबग लॉग`,
- targetsLabel:`targets (केवल <code>all=0</code> के साथ)`,
- skipLabel:`skip_packages (कभी साफ़ नहीं)`,
- placeholder:`जैसे com.myvendor.camera`,
- add:`स्किप सूची में जोड़ें`,
- load:`लोड करें`,
- save:`सहेजें`,
- reset:`रिलीज़ डिफ़ॉल्ट`,
- noBridge:`कोई रूट WebUI ब्रिज नहीं मिला। यह WebUI APatch, KernelSU, Magisk या MMRL से खोलें।`,
- readErr:`कॉन्फ़िग नहीं पढ़ा जा सका।`,
- loaded:`लोड हो गया।`,
- saveFailed:`सेव विफल: %s`,
- saved:`सहेजा गया। अगली बार प्रभावित ऐप्स शुरू होने पर लागू होगा।`,
- invalidName:`अमान्य पैकेज नाम।`,
- invalidIn:`%s में अमान्य पैकेज नाम: %s`,
- added:`%s अब skip_packages में है - अभी सहेजा नहीं गया।`,
- resetConfirm:`कॉन्फ़िग को रिलीज़ डिफ़ॉल्ट (all=1) पर रीसेट करें?`,
-},
-ar:{
- sub:`إعداد مباشر - تسري التغييرات عند تشغيل التطبيق التالي، دون إعادة تشغيل.`,
- lang:`اللغة`,
- auto:`تلقائي (النظام)`,
- cleanAll:`تنظيف جميع التطبيقات (<code>all=1</code>)`,
- removeMounts:`إزالة نقاط تركيب الوحدة`,
- debugLog:`سجل التصحيح`,
- targetsLabel:`targets (تُستخدم فقط مع <code>all=0</code>)`,
- skipLabel:`skip_packages (لا تُنظَّف أبدًا)`,
- placeholder:`مثل com.myvendor.camera`,
- add:`إضافة إلى قائمة التخطي`,
- load:`تحميل`,
- save:`حفظ`,
- reset:`الافتراضي عند الإصدار`,
- noBridge:`لم يتم العثور على جسر WebUI للروت. افتح هذه الواجهة من APatch أو KernelSU أو Magisk أو MMRL.`,
- readErr:`تعذّر قراءة الإعدادات.`,
- loaded:`تم التحميل.`,
- saveFailed:`فشل الحفظ: %s`,
- saved:`تم الحفظ. تسري المرة القادمة التي تبدأ فيها التطبيقات المتأثرة.`,
- invalidName:`اسم حزمة غير صالح.`,
- invalidIn:`اسم حزمة غير صالح في %s: %s`,
- added:`%s أصبح في skip_packages - لم يُحفظ بعد.`,
- resetConfirm:`إعادة الإعدادات إلى الافتراضي عند الإصدار (all=1)؟`,
-},
-pt:{
- sub:`Configuração ao vivo - as mudanças entram em vigor no próximo início do app, sem reinício.`,
- lang:`Idioma`,
- auto:`Automático (sistema)`,
- cleanAll:`Limpar todos os apps (<code>all=1</code>)`,
- removeMounts:`Remover mounts do módulo`,
- debugLog:`Log de depuração`,
- targetsLabel:`targets (usado apenas com <code>all=0</code>)`,
- skipLabel:`skip_packages (nunca limpos)`,
- placeholder:`ex.: com.myvendor.camera`,
- add:`Adicionar à lista de skip`,
- load:`Carregar`,
- save:`Salvar`,
- reset:`Padrão da versão`,
- noBridge:`Nenhuma ponte WebUI de root encontrada. Abra esta WebUI pelo APatch, KernelSU, Magisk ou MMRL.`,
- readErr:`Não foi possível ler a configuração.`,
- loaded:`Carregado.`,
- saveFailed:`Falha ao salvar: %s`,
- saved:`Salvo. Entra em vigor na próxima vez que os apps afetados iniciarem.`,
- invalidName:`Nome de pacote inválido.`,
- invalidIn:`Nome de pacote inválido em %s: %s`,
- added:`%s agora está em skip_packages - ainda não salvo.`,
- resetConfirm:`Redefinir a configuração para o padrão da versão (all=1)?`,
-},
-id:{
- sub:`Konfigurasi langsung - perubahan berlaku saat aplikasi berikutnya dimulai, tanpa restart.`,
- lang:`Bahasa`,
- auto:`Otomatis (sistem)`,
- cleanAll:`Bersihkan semua aplikasi (<code>all=1</code>)`,
- removeMounts:`Hapus mount modul`,
- debugLog:`Log debug`,
- targetsLabel:`targets (hanya dipakai dengan <code>all=0</code>)`,
- skipLabel:`skip_packages (tidak pernah dibersihkan)`,
- placeholder:`mis. com.myvendor.camera`,
- add:`Tambahkan ke daftar skip`,
- load:`Muat`,
- save:`Simpan`,
- reset:`Bawaan rilis`,
- noBridge:`Tidak ada jembatan WebUI root ditemukan. Buka WebUI ini dari APatch, KernelSU, Magisk, atau MMRL.`,
- readErr:`Gagal membaca konfigurasi.`,
- loaded:`Dimuat.`,
- saveFailed:`Gagal menyimpan: %s`,
- saved:`Tersimpan. Berlaku saat aplikasi yang terdampak berikutnya dimulai.`,
- invalidName:`Nama paket tidak valid.`,
- invalidIn:`Nama paket tidak valid di %s: %s`,
- added:`%s sekarang ada di skip_packages - belum disimpan.`,
- resetConfirm:`Kembalikan konfigurasi ke bawaan rilis (all=1)?`,
-}
+  en:{
+    sub:`Live config - changes take effect on the next app start, no reboot needed.`,
+    lang:`Language`,
+    auto:`Auto (system)`,
+    cleanAll:`Clean all apps (<code>all=1</code>)`,
+    removeMounts:`Remove module mounts`,
+    debugLog:`Debug log`,
+    targetsLabel:`targets (only used with <code>all=0</code>)`,
+    skipLabel:`skip_packages (never cleaned)`,
+    placeholder:`e.g. com.myvendor.camera`,
+    add:`Add to skip list`,
+    load:`Load`,
+    save:`Save`,
+    reset:`Release default`,
+    noBridge:`No root WebUI bridge found. Open this WebUI from the manager (APatch/KernelSU/Magisk/MMRL).`,
+    readErr:`Could not read the config.`,
+    loaded:`Loaded.`,
+    saveFailed:`Save failed: %s`,
+    saved:`Saved. Takes effect the next time the affected apps start.`,
+    invalidName:`Invalid package name.`,
+    invalidIn:`Invalid package name in %s: %s`,
+    added:`%s is now in skip_packages - not saved yet.`,
+    resetConfirm:`Reset config to the release default (all=1)?`,
+    theme:`Theme`,
+    themeDark:`Dark`,
+    themeLight:`Light`,
+    themeAmoled:`AMOLED`,
+    accent:`Accent`,
+    accentBlue:`Blue`,
+    accentGreen:`Green`,
+    accentRed:`Red`,
+    accentPurple:`Purple`,
+    accentOrange:`Orange`,
+    accentCyan:`Cyan`,
+    accentPink:`Pink`,
+    accentYellow:`Yellow`,
+    accentTeal:`Teal`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Slate`,
+    accentLime:`Lime`,
+    accentBrown:`Brown`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mint`,
+    accentCrimson:`Crimson`,
+  },
+  de:{
+    sub:`Live-Konfiguration - Änderungen wirken beim nächsten App-Start, kein Neustart nötig.`,
+    lang:`Sprache`,
+    auto:`Automatisch (System)`,
+    cleanAll:`Alle Apps bereinigen (<code>all=1</code>)`,
+    removeMounts:`Modul-Mounts entfernen`,
+    debugLog:`Debug-Log`,
+    targetsLabel:`targets (nur bei <code>all=0</code> verwendet)`,
+    skipLabel:`skip_packages (nie bereinigt)`,
+    placeholder:`z. B. com.myvendor.camera`,
+    add:`Zur Skip-Liste hinzufügen`,
+    load:`Laden`,
+    save:`Speichern`,
+    reset:`Release-Default`,
+    noBridge:`Keine Root-WebUI-Bridge gefunden. WebUI aus APatch, KernelSU, Magisk oder MMRL öffnen.`,
+    readErr:`Konfiguration konnte nicht gelesen werden.`,
+    loaded:`Geladen.`,
+    saveFailed:`Speichern fehlgeschlagen: %s`,
+    saved:`Gespeichert. Wirkt beim nächsten Start der betroffenen Apps.`,
+    invalidName:`Ungültiger Paketname.`,
+    invalidIn:`Ungültiger Paketname in %s: %s`,
+    added:`%s ist jetzt in skip_packages - noch nicht gespeichert.`,
+    resetConfirm:`Konfiguration auf den Release-Default zurücksetzen (all=1)?`,
+    theme:`Design`,
+    themeDark:`Dunkel`,
+    themeLight:`Hell`,
+    themeAmoled:`AMOLED`,
+    accent:`Akzent`,
+    accentBlue:`Blau`,
+    accentGreen:`Grün`,
+    accentRed:`Rot`,
+    accentPurple:`Lila`,
+    accentOrange:`Orange`,
+    accentCyan:`Cyan`,
+    accentPink:`Pink`,
+    accentYellow:`Gelb`,
+    accentTeal:`Türkis`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Schiefer`,
+    accentLime:`Limette`,
+    accentBrown:`Braun`,
+    accentMagenta:`Magenta`,
+    accentMint:`Minze`,
+    accentCrimson:`Purpurrot`,
+  },
+  fr:{
+    sub:`Configuration en direct - les changements prennent effet au prochain démarrage d'app, sans redémarrage.`,
+    lang:`Langue`,
+    auto:`Auto (système)`,
+    cleanAll:`Nettoyer toutes les applications (<code>all=1</code>)`,
+    removeMounts:`Supprimer les mounts du module`,
+    debugLog:`Journal de débogage`,
+    targetsLabel:`targets (utilisé seulement avec <code>all=0</code>)`,
+    skipLabel:`skip_packages (jamais nettoyés)`,
+    placeholder:`ex. com.myvendor.camera`,
+    add:`Ajouter à la liste skip`,
+    load:`Charger`,
+    save:`Enregistrer`,
+    reset:`Valeur par défaut`,
+    noBridge:`Aucun bridge WebUI root trouvé. Ouvrez cette WebUI depuis APatch, KernelSU, Magisk ou MMRL.`,
+    readErr:`Impossible de lire la configuration.`,
+    loaded:`Chargé.`,
+    saveFailed:`Échec de l'enregistrement : %s`,
+    saved:`Enregistré. Prend effet au prochain démarrage des applications concernées.`,
+    invalidName:`Nom de paquet invalide.`,
+    invalidIn:`Nom de paquet invalide dans %s : %s`,
+    added:`%s est maintenant dans skip_packages - pas encore enregistré.`,
+    resetConfirm:`Réinitialiser la configuration à la valeur par défaut (all=1) ?`,
+    theme:`Thème`,
+    themeDark:`Sombre`,
+    themeLight:`Clair`,
+    themeAmoled:`AMOLED`,
+    accent:`Accent`,
+    accentBlue:`Bleu`,
+    accentGreen:`Vert`,
+    accentRed:`Rouge`,
+    accentPurple:`Violet`,
+    accentOrange:`Orange`,
+    accentCyan:`Cyan`,
+    accentPink:`Rose`,
+    accentYellow:`Jaune`,
+    accentTeal:`Sarcelle`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Ardoise`,
+    accentLime:`Citron vert`,
+    accentBrown:`Marron`,
+    accentMagenta:`Magenta`,
+    accentMint:`Menthe`,
+    accentCrimson:`Cramoisi`,
+  },
+  es:{
+    sub:`Configuración en vivo - los cambios se aplican al iniciar la próxima app, sin reiniciar.`,
+    lang:`Idioma`,
+    auto:`Automático (sistema)`,
+    cleanAll:`Limpiar todas las apps (<code>all=1</code>)`,
+    removeMounts:`Eliminar mounts del módulo`,
+    debugLog:`Registro de depuración`,
+    targetsLabel:`targets (solo se usa con <code>all=0</code>)`,
+    skipLabel:`skip_packages (nunca se limpian)`,
+    placeholder:`p. ej. com.myvendor.camera`,
+    add:`Añadir a la lista skip`,
+    load:`Cargar`,
+    save:`Guardar`,
+    reset:`Valor predeterminado`,
+    noBridge:`No se encontró ningún bridge WebUI root. Abre esta WebUI desde APatch, KernelSU, Magisk o MMRL.`,
+    readErr:`No se pudo leer la configuración.`,
+    loaded:`Cargado.`,
+    saveFailed:`Error al guardar: %s`,
+    saved:`Guardado. Se aplica la próxima vez que se inicien las apps afectadas.`,
+    invalidName:`Nombre de paquete no válido.`,
+    invalidIn:`Nombre de paquete no válido en %s: %s`,
+    added:`%s ya está en skip_packages - aún no guardado.`,
+    resetConfirm:`¿Restablecer la configuración al valor predeterminado (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Oscuro`,
+    themeLight:`Claro`,
+    themeAmoled:`AMOLED`,
+    accent:`Acento`,
+    accentBlue:`Azul`,
+    accentGreen:`Verde`,
+    accentRed:`Rojo`,
+    accentPurple:`Morado`,
+    accentOrange:`Naranja`,
+    accentCyan:`Cian`,
+    accentPink:`Rosa`,
+    accentYellow:`Amarillo`,
+    accentTeal:`Verde azulado`,
+    accentIndigo:`Añil`,
+    accentSlate:`Pizarra`,
+    accentLime:`Lima`,
+    accentBrown:`Marrón`,
+    accentMagenta:`Magenta`,
+    accentMint:`Menta`,
+    accentCrimson:`Carmesí`,
+  },
+  ru:{
+    sub:`Живая конфигурация - изменения вступают в силу при следующем запуске приложения, без перезагрузки.`,
+    lang:`Язык`,
+    auto:`Авто (системный)`,
+    cleanAll:`Очистить все приложения (<code>all=1</code>)`,
+    removeMounts:`Удалить монты модуля`,
+    debugLog:`Отладочный журнал`,
+    targetsLabel:`targets (только при <code>all=0</code>)`,
+    skipLabel:`skip_packages (никогда не очищаются)`,
+    placeholder:`напр. com.myvendor.camera`,
+    add:`Добавить в список skip`,
+    load:`Загрузить`,
+    save:`Сохранить`,
+    reset:`Значение по умолчанию`,
+    noBridge:`Bridge root WebUI не найден. Откройте WebUI из APatch, KernelSU, Magisk или MMRL.`,
+    readErr:`Не удалось прочитать конфигурацию.`,
+    loaded:`Загружено.`,
+    saveFailed:`Ошибка сохранения: %s`,
+    saved:`Сохранено. Вступит в силу при следующем запуске затронутых приложений.`,
+    invalidName:`Недопустимое имя пакета.`,
+    invalidIn:`Недопустимое имя пакета в %s: %s`,
+    added:`%s теперь в skip_packages - ещё не сохранено.`,
+    resetConfirm:`Сбросить конфигурацию к значению по умолчанию (all=1)?`,
+    theme:`Тема`,
+    themeDark:`Тёмная`,
+    themeLight:`Светлая`,
+    themeAmoled:`AMOLED`,
+    accent:`Акцент`,
+    accentBlue:`Синяя`,
+    accentGreen:`Зелёная`,
+    accentRed:`Красная`,
+    accentPurple:`Фиолетовая`,
+    accentOrange:`Оранжевая`,
+    accentCyan:`Голубой`,
+    accentPink:`Розовый`,
+    accentYellow:`Жёлтый`,
+    accentTeal:`Бирюзовый`,
+    accentIndigo:`Индиго`,
+    accentSlate:`Шифер`,
+    accentLime:`Лайм`,
+    accentBrown:`Коричневый`,
+    accentMagenta:`Маджента`,
+    accentMint:`Мята`,
+    accentCrimson:`Малиновый`,
+  },
+  pl:{
+    sub:`Konfiguracja na żywo - zmiany działają przy następnym uruchomieniu aplikacji, bez restartu.`,
+    lang:`Język`,
+    auto:`Automatycznie (systemowy)`,
+    cleanAll:`Czyść wszystkie aplikacje (<code>all=1</code>)`,
+    removeMounts:`Usuń mounty modułu`,
+    debugLog:`Log debugowania`,
+    targetsLabel:`targets (tylko przy <code>all=0</code>)`,
+    skipLabel:`skip_packages (nigdy nie czyszczone)`,
+    placeholder:`np. com.myvendor.camera`,
+    add:`Dodaj do listy skip`,
+    load:`Wczytaj`,
+    save:`Zapisz`,
+    reset:`Wartość domyślna`,
+    noBridge:`Nie znaleziono bridge'a WebUI root. Otwórz WebUI z APatch, KernelSU, Magisk lub MMRL.`,
+    readErr:`Nie udało się odczytać konfiguracji.`,
+    loaded:`Wczytano.`,
+    saveFailed:`Zapis nie powiódł się: %s`,
+    saved:`Zapisano. Zadziała przy następnym uruchomieniu odpowiednich aplikacji.`,
+    invalidName:`Nieprawidłowa nazwa pakietu.`,
+    invalidIn:`Nieprawidłowa nazwa pakietu w %s: %s`,
+    added:`%s jest teraz w skip_packages - jeszcze nie zapisane.`,
+    resetConfirm:`Przywrócić konfigurację do wartości domyślnej (all=1)?`,
+    theme:`Motyw`,
+    themeDark:`Ciemny`,
+    themeLight:`Jasny`,
+    themeAmoled:`AMOLED`,
+    accent:`Akcent`,
+    accentBlue:`Niebieski`,
+    accentGreen:`Zielony`,
+    accentRed:`Czerwony`,
+    accentPurple:`Fioletowy`,
+    accentOrange:`Pomarańczowy`,
+    accentCyan:`Cyjan`,
+    accentPink:`Różowy`,
+    accentYellow:`Żółty`,
+    accentTeal:`Morski`,
+    accentIndigo:`Indygo`,
+    accentSlate:`Łupek`,
+    accentLime:`Limonka`,
+    accentBrown:`Brązowy`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mięta`,
+    accentCrimson:`Karmazyn`,
+  },
+  zh:{
+    sub:`实时配置 - 更改在下次启动应用时生效，无需重启。`,
+    lang:`语言`,
+    auto:`自动（系统）`,
+    cleanAll:`清理所有应用（<code>all=1</code>）`,
+    removeMounts:`移除模块挂载`,
+    debugLog:`调试日志`,
+    targetsLabel:`targets（仅在 <code>all=0</code> 时使用）`,
+    skipLabel:`skip_packages（永不清理）`,
+    placeholder:`例如 com.myvendor.camera`,
+    add:`添加到跳过列表`,
+    load:`加载`,
+    save:`保存`,
+    reset:`恢复默认值`,
+    noBridge:`未找到 Root WebUI 桥接。请从 APatch、KernelSU、Magisk 或 MMRL 打开此 WebUI。`,
+    readErr:`无法读取配置。`,
+    loaded:`已加载。`,
+    saveFailed:`保存失败：%s`,
+    saved:`已保存。下次启动受影响应用时生效。`,
+    invalidName:`无效的包名。`,
+    invalidIn:`%s 中的包名无效：%s`,
+    added:`%s 已加入 skip_packages - 尚未保存。`,
+    resetConfirm:`将配置恢复为默认值（all=1）？`,
+    theme:`主题`,
+    themeDark:`深色`,
+    themeLight:`浅色`,
+    themeAmoled:`AMOLED`,
+    accent:`强调色`,
+    accentBlue:`蓝色`,
+    accentGreen:`绿色`,
+    accentRed:`红色`,
+    accentPurple:`紫色`,
+    accentOrange:`橙色`,
+    accentCyan:`青色`,
+    accentPink:`粉色`,
+    accentYellow:`黄色`,
+    accentTeal:`蓝绿`,
+    accentIndigo:`靛蓝`,
+    accentSlate:`石板灰`,
+    accentLime:`青柠`,
+    accentBrown:`棕色`,
+    accentMagenta:`品红`,
+    accentMint:`薄荷`,
+    accentCrimson:`深红`,
+  },
+  da:{
+    sub:`Live-konfiguration - ændringer gælder ved næste app-start, ingen genstart nødvendig.`,
+    lang:`Sprog`,
+    auto:`Automatisk (system)`,
+    cleanAll:`Ryd alle apps (<code>all=1</code>)`,
+    removeMounts:`Fjern modul-mounts`,
+    debugLog:`Debug-log`,
+    targetsLabel:`targets (kun brugt med <code>all=0</code>)`,
+    skipLabel:`skip_packages (bliver aldrig ryddet)`,
+    placeholder:`f.eks. com.myvendor.camera`,
+    add:`Føj til skip-liste`,
+    load:`Indlæs`,
+    save:`Gem`,
+    reset:`Standardværdi`,
+    noBridge:`Ingen root-WebUI-bro fundet. Åbn denne WebUI fra APatch, KernelSU, Magisk eller MMRL.`,
+    readErr:`Kunne ikke læse konfigurationen.`,
+    loaded:`Indlæst.`,
+    saveFailed:`Gem mislykkedes: %s`,
+    saved:`Gemt. Gælder næste gang de berørte apps starter.`,
+    invalidName:`Ugyldigt pakkenavn.`,
+    invalidIn:`Ugyldigt pakkenavn i %s: %s`,
+    added:`%s er nu i skip_packages - endnu ikke gemt.`,
+    resetConfirm:`Nulstil konfigurationen til standardværdien (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Mørk`,
+    themeLight:`Lys`,
+    themeAmoled:`AMOLED`,
+    accent:`Akcent`,
+    accentBlue:`Blå`,
+    accentGreen:`Grøn`,
+    accentRed:`Rød`,
+    accentPurple:`Lilla`,
+    accentOrange:`Orange`,
+    accentCyan:`Cyan`,
+    accentPink:`Lyserød`,
+    accentYellow:`Gul`,
+    accentTeal:`Blågrøn`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Skifer`,
+    accentLime:`Lime`,
+    accentBrown:`Brun`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mint`,
+    accentCrimson:`Karminrød`,
+  },
+  fi:{
+    sub:`Live-konfiguraatio - muutokset tulevat voimaan seuraavalla sovelluksen käynnistyksellä, ei uudelleenkäynnistystä.`,
+    lang:`Kieli`,
+    auto:`Automaattinen (järjestelmä)`,
+    cleanAll:`Puhdista kaikki sovellukset (<code>all=1</code>)`,
+    removeMounts:`Poista moduulien mountit`,
+    debugLog:`Debuggausloki`,
+    targetsLabel:`targets (vain arvolla <code>all=0</code>)`,
+    skipLabel:`skip_packages (ei koskaan puhdisteta)`,
+    placeholder:`esim. com.myvendor.camera`,
+    add:`Lisää ohituslistaan`,
+    load:`Lataa`,
+    save:`Tallenna`,
+    reset:`Oletusarvo`,
+    noBridge:`Root-WebUI-siltaa ei löytynyt. Avaa tämä WebUI APatchista, KernelSUsta, Magiskista tai MMRListä.`,
+    readErr:`Konfiguraation lukeminen epäonnistui.`,
+    loaded:`Ladattu.`,
+    saveFailed:`Tallennus epäonnistui: %s`,
+    saved:`Tallennettu. Tulee voimaan seuraavassa sovellusten käynnistyksessä.`,
+    invalidName:`Virheellinen pakettinimi.`,
+    invalidIn:`Virheellinen pakettinimi kohdassa %s: %s`,
+    added:`%s on nyt skip_packages-luettelossa - ei vielä tallennettu.`,
+    resetConfirm:`Palautetaanko konfiguraatio oletusarvoon (all=1)?`,
+    theme:`Teema`,
+    themeDark:`Tumma`,
+    themeLight:`Vaalea`,
+    themeAmoled:`AMOLED`,
+    accent:`Korostusväri`,
+    accentBlue:`Sininen`,
+    accentGreen:`Vihreä`,
+    accentRed:`Punainen`,
+    accentPurple:`Violetti`,
+    accentOrange:`Oranssi`,
+    accentCyan:`Syaani`,
+    accentPink:`Vaaleanpunainen`,
+    accentYellow:`Keltainen`,
+    accentTeal:`Sinivihreä`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Liuske`,
+    accentLime:`Lime`,
+    accentBrown:`Ruskea`,
+    accentMagenta:`Magenta`,
+    accentMint:`Minttu`,
+    accentCrimson:`Karmiini`,
+  },
+  el:{
+    sub:`Ζωντανή ρύθμιση - οι αλλαγές ισχύουν την επόμενη φορά που θα ξεκινήσει η εφαρμογή, χωρίς επανεκκίνηση.`,
+    lang:`Γλώσσα`,
+    auto:`Αυτόματα (σύστημα)`,
+    cleanAll:`Καθαρισμός όλων των εφαρμογών (<code>all=1</code>)`,
+    removeMounts:`Αφαίρεση mounts της μονάδας`,
+    debugLog:`Καταγραφή εντοπισμού σφαλμάτων`,
+    targetsLabel:`targets (χρησιμοποιείται μόνο με <code>all=0</code>)`,
+    skipLabel:`skip_packages (δεν καθαρίζονται ποτέ)`,
+    placeholder:`π.χ. com.myvendor.camera`,
+    add:`Προσθήκη στη λίστα skip`,
+    load:`Φόρτωση`,
+    save:`Αποθήκευση`,
+    reset:`Προεπιλογή`,
+    noBridge:`Δεν βρέθηκε γέφυρα WebUI root. Ανοίξτε αυτό το WebUI από APatch, KernelSU, Magisk ή MMRL.`,
+    readErr:`Δεν ήταν δυνατή η ανάγνωση της ρύθμισης.`,
+    loaded:`Φορτώθηκε.`,
+    saveFailed:`Η αποθήκευση απέτυχε: %s`,
+    saved:`Αποθηκεύτηκε. Ισχύει την επόμενη φορά που θα ξεκινήσουν οι επηρεαζόμενες εφαρμογές.`,
+    invalidName:`Μη έγκυρο όνομα πακέτου.`,
+    invalidIn:`Μη έγκυρο όνομα πακέτου στο %s: %s`,
+    added:`Το %s είναι τώρα στο skip_packages - δεν έχει αποθηκευτεί ακόμη.`,
+    resetConfirm:`Επαναφορά της ρύθμισης στην προεπιλογή (all=1).`,
+    theme:`Θέμα`,
+    themeDark:`Σκούρο`,
+    themeLight:`Φωτεινό`,
+    themeAmoled:`AMOLED`,
+    accent:`Τόνος`,
+    accentBlue:`Μπλε`,
+    accentGreen:`Πράσινο`,
+    accentRed:`Κόκκινο`,
+    accentPurple:`Μωβ`,
+    accentOrange:`Πορτοκαλί`,
+    accentCyan:`Κυανό`,
+    accentPink:`Ροζ`,
+    accentYellow:`Κίτρινο`,
+    accentTeal:`Γαλαζοπράσινο`,
+    accentIndigo:`Ινδικό`,
+    accentSlate:`Σχιστόλιθος`,
+    accentLime:`Λάιμ`,
+    accentBrown:`Καφέ`,
+    accentMagenta:`Ματζέντα`,
+    accentMint:`Μέντα`,
+    accentCrimson:`Βυσσινί`,
+  },
+  it:{
+    sub:`Configurazione live - le modifiche hanno effetto al prossimo avvio dell'app, senza riavvio.`,
+    lang:`Lingua`,
+    auto:`Automatico (sistema)`,
+    cleanAll:`Pulisci tutte le app (<code>all=1</code>)`,
+    removeMounts:`Rimuovi i mount del modulo`,
+    debugLog:`Log di debug`,
+    targetsLabel:`targets (usato solo con <code>all=0</code>)`,
+    skipLabel:`skip_packages (mai puliti)`,
+    placeholder:`es. com.myvendor.camera`,
+    add:`Aggiungi alla lista skip`,
+    load:`Carica`,
+    save:`Salva`,
+    reset:`Valore predefinito`,
+    noBridge:`Nessun bridge WebUI root trovato. Apri questa WebUI da APatch, KernelSU, Magisk o MMRL.`,
+    readErr:`Impossibile leggere la configurazione.`,
+    loaded:`Caricato.`,
+    saveFailed:`Salvataggio non riuscito: %s`,
+    saved:`Salvato. Ha effetto al prossimo avvio delle app interessate.`,
+    invalidName:`Nome pacchetto non valido.`,
+    invalidIn:`Nome pacchetto non valido in %s: %s`,
+    added:`%s è ora in skip_packages - non ancora salvato.`,
+    resetConfirm:`Ripristinare la configurazione al valore predefinito (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Scuro`,
+    themeLight:`Chiaro`,
+    themeAmoled:`AMOLED`,
+    accent:`Accento`,
+    accentBlue:`Blu`,
+    accentGreen:`Verde`,
+    accentRed:`Rosso`,
+    accentPurple:`Viola`,
+    accentOrange:`Arancione`,
+    accentCyan:`Ciano`,
+    accentPink:`Rosa`,
+    accentYellow:`Giallo`,
+    accentTeal:`Verde petrolio`,
+    accentIndigo:`Indaco`,
+    accentSlate:`Ardesia`,
+    accentLime:`Lime`,
+    accentBrown:`Marrone`,
+    accentMagenta:`Magenta`,
+    accentMint:`Menta`,
+    accentCrimson:`Cremisi`,
+  },
+  ja:{
+    sub:`ライブ設定 - 変更は次回アプリ起動時に反映されます。再起動は不要です。`,
+    lang:`言語`,
+    auto:`自動（システム）`,
+    cleanAll:`すべてのアプリをクリーン（<code>all=1</code>）`,
+    removeMounts:`モジュールのマウントを削除`,
+    debugLog:`デバッグログ`,
+    targetsLabel:`targets（<code>all=0</code> の時のみ使用）`,
+    skipLabel:`skip_packages（クリーンしません）`,
+    placeholder:`例: com.myvendor.camera`,
+    add:`スキップリストに追加`,
+    load:`読み込み`,
+    save:`保存`,
+    reset:`既定値に戻す`,
+    noBridge:`root WebUI ブリッジが見つかりません。APatch、KernelSU、Magisk または MMRL からこの WebUI を開いてください。`,
+    readErr:`設定を読み込めませんでした。`,
+    loaded:`読み込みました。`,
+    saveFailed:`保存に失敗しました: %s`,
+    saved:`保存しました。次回対象アプリ起動時に反映されます。`,
+    invalidName:`無効なパッケージ名です。`,
+    invalidIn:`%s のパッケージ名が無効です: %s`,
+    added:`%s を skip_packages に追加しました - まだ保存されていません。`,
+    resetConfirm:`設定を既定値（all=1）に戻しますか？`,
+    theme:`テーマ`,
+    themeDark:`ダーク`,
+    themeLight:`ライト`,
+    themeAmoled:`AMOLED`,
+    accent:`アクセント`,
+    accentBlue:`ブルー`,
+    accentGreen:`グリーン`,
+    accentRed:`レッド`,
+    accentPurple:`パープル`,
+    accentOrange:`オレンジ`,
+    accentCyan:`シアン`,
+    accentPink:`ピンク`,
+    accentYellow:`イエロー`,
+    accentTeal:`ティール`,
+    accentIndigo:`インディゴ`,
+    accentSlate:`スレート`,
+    accentLime:`ライム`,
+    accentBrown:`ブラウン`,
+    accentMagenta:`マゼンタ`,
+    accentMint:`ミント`,
+    accentCrimson:`クリムゾン`,
+  },
+  nl:{
+    sub:`Live-configuratie - wijzigingen gelden bij de volgende app-start, geen herstart nodig.`,
+    lang:`Taal`,
+    auto:`Automatisch (systeem)`,
+    cleanAll:`Alle apps opschonen (<code>all=1</code>)`,
+    removeMounts:`Module-mounts verwijderen`,
+    debugLog:`Debug-logboek`,
+    targetsLabel:`targets (alleen bij <code>all=0</code>)`,
+    skipLabel:`skip_packages (nooit opgeschoond)`,
+    placeholder:`bijv. com.myvendor.camera`,
+    add:`Toevoegen aan skip-lijst`,
+    load:`Laden`,
+    save:`Opslaan`,
+    reset:`Standaardwaarde`,
+    noBridge:`Geen root-WebUI-brug gevonden. Open deze WebUI via APatch, KernelSU, Magisk of MMRL.`,
+    readErr:`Kon de configuratie niet lezen.`,
+    loaded:`Geladen.`,
+    saveFailed:`Opslaan mislukt: %s`,
+    saved:`Opgeslagen. Wordt van kracht bij de volgende start van de betreffende apps.`,
+    invalidName:`Ongeldige pakketnaam.`,
+    invalidIn:`Ongeldige pakketnaam in %s: %s`,
+    added:`%s staat nu in skip_packages - nog niet opgeslagen.`,
+    resetConfirm:`Configuratie terugzetten naar de standaardwaarde (all=1)?`,
+    theme:`Thema`,
+    themeDark:`Donker`,
+    themeLight:`Licht`,
+    themeAmoled:`AMOLED`,
+    accent:`Accent`,
+    accentBlue:`Blauw`,
+    accentGreen:`Groen`,
+    accentRed:`Rood`,
+    accentPurple:`Paars`,
+    accentOrange:`Oranje`,
+    accentCyan:`Cyaan`,
+    accentPink:`Roze`,
+    accentYellow:`Geel`,
+    accentTeal:`Groenblauw`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Leisteen`,
+    accentLime:`Limoen`,
+    accentBrown:`Bruin`,
+    accentMagenta:`Magenta`,
+    accentMint:`Munt`,
+    accentCrimson:`Karmozijn`,
+  },
+  cs:{
+    sub:`Živá konfigurace - změny se projeví při dalším spuštění aplikace, bez restartu.`,
+    lang:`Jazyk`,
+    auto:`Automaticky (systém)`,
+    cleanAll:`Vyčistit všechny aplikace (<code>all=1</code>)`,
+    removeMounts:`Odebrat mounty modulu`,
+    debugLog:`Ladící protokol`,
+    targetsLabel:`targets (pouze s <code>all=0</code>)`,
+    skipLabel:`skip_packages (nikdy nečištěny)`,
+    placeholder:`např. com.myvendor.camera`,
+    add:`Přidat do seznamu skip`,
+    load:`Načíst`,
+    save:`Uložit`,
+    reset:`Výchozí hodnota`,
+    noBridge:`Nenalezen root WebUI bridge. Otevřete tuto WebUI z APatch, KernelSU, Magisk nebo MMRL.`,
+    readErr:`Konfiguraci se nepodařilo načíst.`,
+    loaded:`Načteno.`,
+    saveFailed:`Uložení selhalo: %s`,
+    saved:`Uloženo. Projeví se při dalším spuštění dotčených aplikací.`,
+    invalidName:`Neplatný název balíčku.`,
+    invalidIn:`Neplatný název balíčku v %s: %s`,
+    added:`%s je nyní v skip_packages - zatím neuloženo.`,
+    resetConfirm:`Obnovit konfiguraci na výchozí hodnotu (all=1)?`,
+    theme:`Téma`,
+    themeDark:`Tmavý`,
+    themeLight:`Světlý`,
+    themeAmoled:`AMOLED`,
+    accent:`Akcent`,
+    accentBlue:`Modrý`,
+    accentGreen:`Zelený`,
+    accentRed:`Červený`,
+    accentPurple:`Fialový`,
+    accentOrange:`Oranžový`,
+    accentCyan:`Azurová`,
+    accentPink:`Růžová`,
+    accentYellow:`Žlutá`,
+    accentTeal:`Tyrkysová`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Břidlice`,
+    accentLime:`Limetková`,
+    accentBrown:`Hnědá`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mátová`,
+    accentCrimson:`Karmínová`,
+  },
+  hi:{
+    sub:`लाइव कॉन्फ़िग - बदलाव अगले ऐप स्टार्ट से लागू होते हैं, रीबूट की ज़रूरत नहीं।`,
+    lang:`भाषा`,
+    auto:`स्वतः (सिस्टम)`,
+    cleanAll:`सभी ऐप्स साफ़ करें (<code>all=1</code>)`,
+    removeMounts:`मॉड्यूल माउंट हटाएँ`,
+    debugLog:`डिबग लॉग`,
+    targetsLabel:`targets (केवल <code>all=0</code> के साथ)`,
+    skipLabel:`skip_packages (कभी साफ़ नहीं)`,
+    placeholder:`जैसे com.myvendor.camera`,
+    add:`स्किप सूची में जोड़ें`,
+    load:`लोड करें`,
+    save:`सहेजें`,
+    reset:`रिलीज़ डिफ़ॉल्ट`,
+    noBridge:`कोई रूट WebUI ब्रिज नहीं मिला। यह WebUI APatch, KernelSU, Magisk या MMRL से खोलें।`,
+    readErr:`कॉन्फ़िग नहीं पढ़ा जा सका।`,
+    loaded:`लोड हो गया।`,
+    saveFailed:`सेव विफल: %s`,
+    saved:`सहेजा गया। अगली बार प्रभावित ऐप्स शुरू होने पर लागू होगा।`,
+    invalidName:`अमान्य पैकेज नाम।`,
+    invalidIn:`%s में अमान्य पैकेज नाम: %s`,
+    added:`%s अब skip_packages में है - अभी सहेजा नहीं गया।`,
+    resetConfirm:`कॉन्फ़िग को रिलीज़ डिफ़ॉल्ट (all=1) पर रीसेट करें?`,
+    theme:`थीम`,
+    themeDark:`डार्क`,
+    themeLight:`लाइट`,
+    themeAmoled:`AMOLED`,
+    accent:`एक्सेंट`,
+    accentBlue:`नीली`,
+    accentGreen:`हरी`,
+    accentRed:`लाल`,
+    accentPurple:`बैंगनी`,
+    accentOrange:`नारंगी`,
+    accentCyan:`सियान`,
+    accentPink:`गुलाबी`,
+    accentYellow:`पीला`,
+    accentTeal:`गहरा नीला-हरा`,
+    accentIndigo:`इंडिगो`,
+    accentSlate:`स्लेट`,
+    accentLime:`लाइम`,
+    accentBrown:`भूरा`,
+    accentMagenta:`मैजेंटा`,
+    accentMint:`पुदीना`,
+    accentCrimson:`क्रिमसन`,
+  },
+  ar:{
+    sub:`إعداد مباشر - تسري التغييرات عند تشغيل التطبيق التالي، دون إعادة تشغيل.`,
+    lang:`اللغة`,
+    auto:`تلقائي (النظام)`,
+    cleanAll:`تنظيف جميع التطبيقات (<code>all=1</code>)`,
+    removeMounts:`إزالة نقاط تركيب الوحدة`,
+    debugLog:`سجل التصحيح`,
+    targetsLabel:`targets (تُستخدم فقط مع <code>all=0</code>)`,
+    skipLabel:`skip_packages (لا تُنظَّف أبدًا)`,
+    placeholder:`مثل com.myvendor.camera`,
+    add:`إضافة إلى قائمة التخطي`,
+    load:`تحميل`,
+    save:`حفظ`,
+    reset:`الافتراضي عند الإصدار`,
+    noBridge:`لم يتم العثور على جسر WebUI للروت. افتح هذه الواجهة من APatch أو KernelSU أو Magisk أو MMRL.`,
+    readErr:`تعذّر قراءة الإعدادات.`,
+    loaded:`تم التحميل.`,
+    saveFailed:`فشل الحفظ: %s`,
+    saved:`تم الحفظ. تسري المرة القادمة التي تبدأ فيها التطبيقات المتأثرة.`,
+    invalidName:`اسم حزمة غير صالح.`,
+    invalidIn:`اسم حزمة غير صالح في %s: %s`,
+    added:`%s أصبح في skip_packages - لم يُحفظ بعد.`,
+    resetConfirm:`إعادة الإعدادات إلى الافتراضي عند الإصدار (all=1)؟`,
+    theme:`المظهر`,
+    themeDark:`داكن`,
+    themeLight:`فاتح`,
+    themeAmoled:`AMOLED`,
+    accent:`لون مميز`,
+    accentBlue:`أزرق`,
+    accentGreen:`أخضر`,
+    accentRed:`أحمر`,
+    accentPurple:`بنفسجي`,
+    accentOrange:`برتقالي`,
+    accentCyan:`سماوي`,
+    accentPink:`وردي`,
+    accentYellow:`أصفر`,
+    accentTeal:`تركوازي`,
+    accentIndigo:`نيلي`,
+    accentSlate:`أردوازي`,
+    accentLime:`ليموني`,
+    accentBrown:`بني`,
+    accentMagenta:`أرجواني فوشي`,
+    accentMint:`نعناعي`,
+    accentCrimson:`قرمزي`,
+  },
+  pt:{
+    sub:`Configuração ao vivo - as mudanças entram em vigor no próximo início do app, sem reinício.`,
+    lang:`Idioma`,
+    auto:`Automático (sistema)`,
+    cleanAll:`Limpar todos os apps (<code>all=1</code>)`,
+    removeMounts:`Remover mounts do módulo`,
+    debugLog:`Log de depuração`,
+    targetsLabel:`targets (usado apenas com <code>all=0</code>)`,
+    skipLabel:`skip_packages (nunca limpos)`,
+    placeholder:`ex.: com.myvendor.camera`,
+    add:`Adicionar à lista de skip`,
+    load:`Carregar`,
+    save:`Salvar`,
+    reset:`Padrão da versão`,
+    noBridge:`Nenhuma ponte WebUI de root encontrada. Abra esta WebUI pelo APatch, KernelSU, Magisk ou MMRL.`,
+    readErr:`Não foi possível ler a configuração.`,
+    loaded:`Carregado.`,
+    saveFailed:`Falha ao salvar: %s`,
+    saved:`Salvo. Entra em vigor na próxima vez que os apps afetados iniciarem.`,
+    invalidName:`Nome de pacote inválido.`,
+    invalidIn:`Nome de pacote inválido em %s: %s`,
+    added:`%s agora está em skip_packages - ainda não salvo.`,
+    resetConfirm:`Redefinir a configuração para o padrão da versão (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Escuro`,
+    themeLight:`Claro`,
+    themeAmoled:`AMOLED`,
+    accent:`Destaque`,
+    accentBlue:`Azul`,
+    accentGreen:`Verde`,
+    accentRed:`Vermelho`,
+    accentPurple:`Roxo`,
+    accentOrange:`Laranja`,
+    accentCyan:`Ciano`,
+    accentPink:`Rosa`,
+    accentYellow:`Amarelo`,
+    accentTeal:`Verde-petróleo`,
+    accentIndigo:`Índigo`,
+    accentSlate:`Ardósia`,
+    accentLime:`Lima`,
+    accentBrown:`Castanho`,
+    accentMagenta:`Magenta`,
+    accentMint:`Hortelã`,
+    accentCrimson:`Carmesim`,
+  },
+  id:{
+    sub:`Konfigurasi langsung - perubahan berlaku saat aplikasi berikutnya dimulai, tanpa restart.`,
+    lang:`Bahasa`,
+    auto:`Otomatis (sistem)`,
+    cleanAll:`Bersihkan semua aplikasi (<code>all=1</code>)`,
+    removeMounts:`Hapus mount modul`,
+    debugLog:`Log debug`,
+    targetsLabel:`targets (hanya dipakai dengan <code>all=0</code>)`,
+    skipLabel:`skip_packages (tidak pernah dibersihkan)`,
+    placeholder:`mis. com.myvendor.camera`,
+    add:`Tambahkan ke daftar skip`,
+    load:`Muat`,
+    save:`Simpan`,
+    reset:`Bawaan rilis`,
+    noBridge:`Tidak ada jembatan WebUI root ditemukan. Buka WebUI ini dari APatch, KernelSU, Magisk, atau MMRL.`,
+    readErr:`Gagal membaca konfigurasi.`,
+    loaded:`Dimuat.`,
+    saveFailed:`Gagal menyimpan: %s`,
+    saved:`Tersimpan. Berlaku saat aplikasi yang terdampak berikutnya dimulai.`,
+    invalidName:`Nama paket tidak valid.`,
+    invalidIn:`Nama paket tidak valid di %s: %s`,
+    added:`%s sekarang ada di skip_packages - belum disimpan.`,
+    resetConfirm:`Kembalikan konfigurasi ke bawaan rilis (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Gelap`,
+    themeLight:`Terang`,
+    themeAmoled:`AMOLED`,
+    accent:`Aksen`,
+    accentBlue:`Biru`,
+    accentGreen:`Hijau`,
+    accentRed:`Merah`,
+    accentPurple:`Ungu`,
+    accentOrange:`Oranye`,
+    accentCyan:`Sian`,
+    accentPink:`Merah muda`,
+    accentYellow:`Kuning`,
+    accentTeal:`Tosca`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Batu tulis`,
+    accentLime:`Jeruk nipis`,
+    accentBrown:`Coklat`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mint`,
+    accentCrimson:`Merah tua`,
+  },
+  ko:{
+    sub:`실시간 구성 - 변경 사항은 앱을 다시 시작할 때 적용되며 재부팅이 필요 없습니다.`,
+    lang:`언어`,
+    auto:`자동 (시스템)`,
+    cleanAll:`모든 앱 정리 (<code>all=1</code>)`,
+    removeMounts:`모듈 마운트 제거`,
+    debugLog:`디버그 로그`,
+    targetsLabel:`targets (<code>all=0</code>에서만 사용)`,
+    skipLabel:`skip_packages (절대 정리 안 함)`,
+    placeholder:`예: com.myvendor.camera`,
+    add:`건너뛰기 목록에 추가`,
+    load:`불러오기`,
+    save:`저장`,
+    reset:`출시 기본값`,
+    noBridge:`루트 WebUI 브리지를 찾을 수 없습니다. APatch, KernelSU, Magisk 또는 MMRL에서 이 WebUI를 여세요.`,
+    readErr:`구성을 읽을 수 없습니다.`,
+    loaded:`불러옴.`,
+    saveFailed:`저장 실패: %s`,
+    saved:`저장됨. 해당 앱이 다음에 시작될 때 적용됩니다.`,
+    invalidName:`잘못된 패키지 이름입니다.`,
+    invalidIn:`%s에 잘못된 패키지 이름: %s`,
+    added:`%s이(가) 이제 skip_packages에 있습니다 - 아직 저장되지 않음.`,
+    resetConfirm:`구성을 출시 기본값(all=1)으로 재설정할까요?`,
+    theme:`테마`,
+    themeDark:`어둡게`,
+    themeLight:`밝게`,
+    themeAmoled:`AMOLED`,
+    accent:`액센트`,
+    accentBlue:`파랑`,
+    accentGreen:`초록`,
+    accentRed:`빨강`,
+    accentPurple:`보라`,
+    accentOrange:`주황`,
+    accentCyan:`청록`,
+    accentPink:`분홍`,
+    accentYellow:`노랑`,
+    accentTeal:`틸`,
+    accentIndigo:`남색`,
+    accentSlate:`슬레이트`,
+    accentLime:`라임`,
+    accentBrown:`갈색`,
+    accentMagenta:`자홍`,
+    accentMint:`민트`,
+    accentCrimson:`진홍`,
+  },
+  tr:{
+    sub:`Canlı yapılandırma - değişiklikler bir sonraki uygulama başlangıcında geçerli olur, yeniden başlatma gerekmez.`,
+    lang:`Dil`,
+    auto:`Otomatik (sistem)`,
+    cleanAll:`Tüm uygulamaları temizle (<code>all=1</code>)`,
+    removeMounts:`Modül mount'larını kaldır`,
+    debugLog:`Hata ayıklama günlüğü`,
+    targetsLabel:`targets (yalnızca <code>all=0</code> ile kullanılır)`,
+    skipLabel:`skip_packages (asla temizlenmez)`,
+    placeholder:`örn. com.myvendor.camera`,
+    add:`Atla listesine ekle`,
+    load:`Yükle`,
+    save:`Kaydet`,
+    reset:`Sürüm varsayılanı`,
+    noBridge:`Kök WebUI köprüsü bulunamadı. Bu WebUI'yi APatch, KernelSU, Magisk veya MMRL'den açın.`,
+    readErr:`Yapılandırma okunamadı.`,
+    loaded:`Yüklendi.`,
+    saveFailed:`Kaydetme başarısız: %s`,
+    saved:`Kaydedildi. Etkilenen uygulamalar bir sonraki başlangıçta geçerli olur.`,
+    invalidName:`Geçersiz paket adı.`,
+    invalidIn:`%s içinde geçersiz paket adı: %s`,
+    added:`%s artık skip_packages içinde - henüz kaydedilmedi.`,
+    resetConfirm:`Yapılandırma sürüm varsayılanına (all=1) sıfırlansın mı?`,
+    theme:`Tema`,
+    themeDark:`Koyu`,
+    themeLight:`Açık`,
+    themeAmoled:`AMOLED`,
+    accent:`Vurgu`,
+    accentBlue:`Mavi`,
+    accentGreen:`Yeşil`,
+    accentRed:`Kırmızı`,
+    accentPurple:`Mor`,
+    accentOrange:`Turuncu`,
+    accentCyan:`Camgöbeği`,
+    accentPink:`Pembe`,
+    accentYellow:`Sarı`,
+    accentTeal:`Teal`,
+    accentIndigo:`Çivit`,
+    accentSlate:`Arduvaz`,
+    accentLime:`Limon`,
+    accentBrown:`Kahverengi`,
+    accentMagenta:`Eflatun`,
+    accentMint:`Nane`,
+    accentCrimson:`Kızıl`,
+  },
+  sv:{
+    sub:`Live-konfiguration - ändringar gäller vid nästa appstart, ingen omstart krävs.`,
+    lang:`Språk`,
+    auto:`Automatiskt (system)`,
+    cleanAll:`Rensa alla appar (<code>all=1</code>)`,
+    removeMounts:`Ta bort modulens mountningar`,
+    debugLog:`Debuglogg`,
+    targetsLabel:`targets (endast med <code>all=0</code>)`,
+    skipLabel:`skip_packages (rensas aldrig)`,
+    placeholder:`t.ex. com.myvendor.camera`,
+    add:`Lägg till i hoppa över-listan`,
+    load:`Ladda`,
+    save:`Spara`,
+    reset:`Standardvärde`,
+    noBridge:`Ingen root-WebUI-brygga hittades. Öppna denna WebUI från APatch, KernelSU, Magisk eller MMRL.`,
+    readErr:`Kunde inte läsa konfigurationen.`,
+    loaded:`Inläst.`,
+    saveFailed:`Spara misslyckades: %s`,
+    saved:`Sparat. Gäller nästa gång berörda appar startar.`,
+    invalidName:`Ogiltigt paketnamn.`,
+    invalidIn:`Ogiltigt paketnamn i %s: %s`,
+    added:`%s finns nu i skip_packages - ännu inte sparat.`,
+    resetConfirm:`Återställ konfigurationen till standardvärdet (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Mörkt`,
+    themeLight:`Ljust`,
+    themeAmoled:`AMOLED`,
+    accent:`Accent`,
+    accentBlue:`Blå`,
+    accentGreen:`Grön`,
+    accentRed:`Röd`,
+    accentPurple:`Lila`,
+    accentOrange:`Orange`,
+    accentCyan:`Cyan`,
+    accentPink:`Rosa`,
+    accentYellow:`Gul`,
+    accentTeal:`Teal`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Skiffer`,
+    accentLime:`Lime`,
+    accentBrown:`Brun`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mint`,
+    accentCrimson:`Karmosin`,
+  },
+  no:{
+    sub:`Live-konfigurasjon - endringer gjelder ved neste appstart, ingen omstart nødvendig.`,
+    lang:`Språk`,
+    auto:`Automatisk (system)`,
+    cleanAll:`Rydd alle apper (<code>all=1</code>)`,
+    removeMounts:`Fjern modulens mountinger`,
+    debugLog:`Debuglogg`,
+    targetsLabel:`targets (bare med <code>all=0</code>)`,
+    skipLabel:`skip_packages (ryddes aldri)`,
+    placeholder:`f.eks. com.myvendor.camera`,
+    add:`Legg til i hopp-over-listen`,
+    load:`Last inn`,
+    save:`Lagre`,
+    reset:`Standardverdi`,
+    noBridge:`Fant ingen root-WebUI-bro. Åpne denne WebUI-en fra APatch, KernelSU, Magisk eller MMRL.`,
+    readErr:`Kunne ikke lese konfigurasjonen.`,
+    loaded:`Lastet inn.`,
+    saveFailed:`Lagring mislyktes: %s`,
+    saved:`Lagret. Gjelder neste gang berørte apper starter.`,
+    invalidName:`Ugyldig pakkenavn.`,
+    invalidIn:`Ugyldig pakkenavn i %s: %s`,
+    added:`%s er nå i skip_packages - ennå ikke lagret.`,
+    resetConfirm:`Tilbakestill konfigurasjonen til standardverdien (all=1)?`,
+    theme:`Tema`,
+    themeDark:`Mørkt`,
+    themeLight:`Lyst`,
+    themeAmoled:`AMOLED`,
+    accent:`Aksent`,
+    accentBlue:`Blå`,
+    accentGreen:`Grønn`,
+    accentRed:`Rød`,
+    accentPurple:`Lilla`,
+    accentOrange:`Oransje`,
+    accentCyan:`Cyan`,
+    accentPink:`Rosa`,
+    accentYellow:`Gul`,
+    accentTeal:`Teal`,
+    accentIndigo:`Indigo`,
+    accentSlate:`Skifer`,
+    accentLime:`Lime`,
+    accentBrown:`Brun`,
+    accentMagenta:`Magenta`,
+    accentMint:`Mint`,
+    accentCrimson:`Karmosin`,
+  },
+  uk:{
+    sub:`Жива конфігурація - зміни набувають чинності під час наступного запуску застосунку, без перезавантаження.`,
+    lang:`Мова`,
+    auto:`Авто (системна)`,
+    cleanAll:`Очистити всі застосунки (<code>all=1</code>)`,
+    removeMounts:`Видалити маунти модуля`,
+    debugLog:`Журнал налагодження`,
+    targetsLabel:`targets (лише з <code>all=0</code>)`,
+    skipLabel:`skip_packages (ніколи не очищаються)`,
+    placeholder:`напр. com.myvendor.camera`,
+    add:`Додати до списку пропуску`,
+    load:`Завантажити`,
+    save:`Зберегти`,
+    reset:`Типове значення`,
+    noBridge:`Міст root WebUI не знайдено. Відкрийте цю WebUI з APatch, KernelSU, Magisk або MMRL.`,
+    readErr:`Не вдалося прочитати конфігурацію.`,
+    loaded:`Завантажено.`,
+    saveFailed:`Не вдалося зберегти: %s`,
+    saved:`Збережено. Набуде чинності під час наступного запуску відповідних застосунків.`,
+    invalidName:`Недійсне ім'я пакета.`,
+    invalidIn:`Недійсне ім'я пакета в %s: %s`,
+    added:`%s тепер у skip_packages - ще не збережено.`,
+    resetConfirm:`Скинути конфігурацію до типового значення (all=1)?`,
+    theme:`Тема`,
+    themeDark:`Темна`,
+    themeLight:`Світла`,
+    themeAmoled:`AMOLED`,
+    accent:`Акцент`,
+    accentBlue:`Синій`,
+    accentGreen:`Зелений`,
+    accentRed:`Червоний`,
+    accentPurple:`Фіолетовий`,
+    accentOrange:`Помаранчевий`,
+    accentCyan:`Блакитний`,
+    accentPink:`Рожевий`,
+    accentYellow:`Жовтий`,
+    accentTeal:`Бірюзовий`,
+    accentIndigo:`Індиго`,
+    accentSlate:`Шиферний`,
+    accentLime:`Лайм`,
+    accentBrown:`Коричневий`,
+    accentMagenta:`Пурпурний`,
+    accentMint:`М'ятний`,
+    accentCrimson:`Багряний`,
+  },
 };
 
 const HELPER = '/data/adb/modules/mmfu/tools/webui.sh';
@@ -368,17 +1456,150 @@ const SAFE = /^[A-Za-z0-9_.:-]+$/;
 const msg = document.getElementById('msg');
 const btnLang = document.getElementById('btnLang');
 const langMenu = document.getElementById('langMenu');
+const btnTheme = document.getElementById('btnTheme');
+const themeMenu = document.getElementById('themeMenu');
+const btnAccent = document.getElementById('btnAccent');
+const accentMenu = document.getElementById('accentMenu');
 let msgState = { key: '', args: [], cls: '' };
 
-const i18n = makeI18n(I18N, 'mmfu-lang');
+const i18n = makeI18n(I18N, 'mmfu-lang', {
+  onApply: () => {
+    document.getElementById('add').placeholder = t('placeholder');
+    applyTheme();
+    renderMsg();
+  }
+});
 function t(key, ...args) { return i18n.t(key, ...args); }
-function applyLang() {
-  i18n.apply(btnLang, langMenu);
-  document.getElementById('add').placeholder = t('placeholder');
-  renderMsg();
-}
+function applyLang() { i18n.apply(btnLang, langMenu); }
 function setLang(code) { i18n.setLang(code, btnLang, langMenu); }
-i18n.bind(btnLang, langMenu);
+btnLang.onclick = () => {
+  const show = langMenu.hidden;
+  closeMenus('lang');
+  langMenu.hidden = !show;
+  btnLang.setAttribute('aria-expanded', String(show));
+};
+
+const MODES = [
+  ['dark', 'themeDark'],
+  ['light', 'themeLight'],
+  ['amoled', 'themeAmoled']
+];
+const ACCENTS = [
+  ['blue', 'accentBlue'], ['green', 'accentGreen'], ['red', 'accentRed'],
+  ['purple', 'accentPurple'], ['orange', 'accentOrange'], ['cyan', 'accentCyan'],
+  ['pink', 'accentPink'], ['yellow', 'accentYellow'], ['teal', 'accentTeal'],
+  ['indigo', 'accentIndigo'], ['slate', 'accentSlate'], ['lime', 'accentLime'],
+  ['brown', 'accentBrown'], ['magenta', 'accentMagenta'], ['mint', 'accentMint'],
+  ['crimson', 'accentCrimson']
+];
+let currentTheme = 'dark';
+let currentAccent = 'blue';
+try {
+  const savedTheme = localStorage.getItem('mmfu-theme');
+  if (MODES.some(x => x[0] === savedTheme)) currentTheme = savedTheme;
+  const savedAccent = localStorage.getItem('mmfu-accent');
+  if (ACCENTS.some(x => x[0] === savedAccent)) currentAccent = savedAccent;
+} catch (e) {}
+function menuLabel(list, code) {
+  const entry = list.find(x => x[0] === code);
+  return entry ? t(entry[1]) : code;
+}
+function smallButton(btn, icon, label, titleKey) {
+  btn.textContent = '';
+  const i = document.createElement('span');
+  i.className = 'mini-icon';
+  i.setAttribute('aria-hidden', 'true');
+  i.textContent = icon;
+  const x = document.createElement('span');
+  x.textContent = label;
+  btn.appendChild(i);
+  btn.appendChild(x);
+  btn.title = t(titleKey);
+  btn.setAttribute('aria-label', t(titleKey));
+}
+function fillMenu(menu, list, current, choose, dots) {
+  menu.innerHTML = '';
+  for (const [code] of list) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.value = code;
+    b.classList.toggle('active', code === current);
+    if (dots) {
+      const dot = document.createElement('span');
+      dot.className = 'menu-dot';
+      dot.dataset.accent = code;
+      dot.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = menuLabel(list, code);
+      const check = document.createElement('span');
+      check.className = 'menu-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '\u2713';
+      b.append(dot, label, check);
+    } else {
+      b.textContent = menuLabel(list, code);
+    }
+    b.onclick = () => choose(code);
+    menu.appendChild(b);
+  }
+}
+function closeMenus(except) {
+  if (except !== 'lang') {
+    langMenu.hidden = true;
+    btnLang.setAttribute('aria-expanded', 'false');
+  }
+  if (except !== 'theme') {
+    themeMenu.hidden = true;
+    btnTheme.setAttribute('aria-expanded', 'false');
+  }
+  if (except !== 'accent') {
+    accentMenu.hidden = true;
+    btnAccent.setAttribute('aria-expanded', 'false');
+  }
+}
+function applyTheme() {
+  document.body.dataset.theme = currentTheme;
+  document.body.dataset.accent = currentAccent;
+  smallButton(btnTheme, '🌙', menuLabel(MODES, currentTheme), 'theme');
+  smallButton(btnAccent, '🎨', menuLabel(ACCENTS, currentAccent), 'accent');
+  fillMenu(themeMenu, MODES, currentTheme, setTheme);
+  fillMenu(accentMenu, ACCENTS, currentAccent, setAccent, true);
+}
+function setTheme(code) {
+  currentTheme = code;
+  try { localStorage.setItem('mmfu-theme', code); } catch (e) {}
+  applyTheme();
+  closeMenus();
+}
+function setAccent(code) {
+  currentAccent = code;
+  try { localStorage.setItem('mmfu-accent', code); } catch (e) {}
+  applyTheme();
+  closeMenus();
+}
+btnTheme.onclick = () => {
+  const show = themeMenu.hidden;
+  closeMenus('theme');
+  themeMenu.hidden = !show;
+  btnTheme.setAttribute('aria-expanded', String(show));
+};
+btnAccent.onclick = () => {
+  const show = accentMenu.hidden;
+  closeMenus('accent');
+  accentMenu.hidden = !show;
+  btnAccent.setAttribute('aria-expanded', String(show));
+};
+document.addEventListener('click', e => {
+  if (!langMenu.hidden && !e.target.closest('.langwrap')) {
+    langMenu.hidden = true;
+    btnLang.setAttribute('aria-expanded', 'false');
+  }
+  if (!themeMenu.hidden && !e.target.closest('.themewrap')) closeMenus('theme');
+  if (!accentMenu.hidden && !e.target.closest('.accentwrap')) closeMenus('accent');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeMenus();
+});
 
 function renderMsg() {
   msg.textContent = msgState.raw !== undefined ? msgState.raw

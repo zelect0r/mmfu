@@ -19,6 +19,28 @@ itself from the app process.
 app is cleaned on start unless it is protected. That means module-owned mounts
 can no longer be read from that app's own mountinfo.
 
+## Scope
+
+Mount Mask For Userspace is **not a root-hiding solution**. It only removes
+mount-based module traces from an app's *private* mount namespace:
+
+- Every app that is not listed in `skip_packages` is cleaned automatically on
+  start — no per-app deny/exclude list to maintain. This is the main difference
+  from Magisk DenyList, APatch Exclude or KernelSU exclude/unmount profiles.
+- The module works next to those mechanisms. It does not write or modify the
+  manager's own deny/exclude lists (except the documented APatch self-heal of
+  the Duck Detector entry).
+
+What it does **not** do:
+
+- It does not hide properties, files, SELinux context or process state, and it
+  does not influence Play Integrity or TEE attestation.
+- It only affects the app's own view (`/proc/self/mountinfo`). Detectors that
+  read other processes' mount tables or global/shared overlays will still find
+  module traces.
+- It does not remove the mounts system-wide — modules stay active for every app
+  that is skipped or that runs in a shared namespace.
+
 ## Limitations
 
 - It does **not touch global/shared namespaces** (`init`, zygote). Overlays there
@@ -42,6 +64,16 @@ can no longer be read from that app's own mountinfo.
   manager separately if needed, this module does not write those files.
 - If an exotic camera/launcher package is missing from `skip_packages`, only that
   app loses its module overlays. No bootloop is expected.
+- **Functional module content:** with `all=1`, *every* app loses module-owned
+  mounts — including apps that intentionally use module content such as
+  hosts-based ad blocking, systemless fonts or locale packs. If you want such
+  features to keep working inside an app, add that app to `skip_packages`.
+- **Cost per app start:** each non-skipped app briefly talks to the root
+  companion; target apps may wait up to ~5 seconds (worst case) for their
+  private mount namespace before the acknowledgement arrives.
+- **No private namespace:** if a device/ROM does not create a private mount
+  namespace for apps, the module safely skips the cleanup instead of touching
+  shared namespaces.
 
 ## Why Mount Mask For Userspace uses no hooks
 
@@ -54,7 +86,9 @@ mount entries from the app's view.
 
 File: `/data/adb/modules/mmfu/config`
 
-- `all=1` (default): every app except `skip_packages` is cleaned.
+- `all=1` (default): every app except `skip_packages` is cleaned. This includes
+  apps that use module content on purpose (e.g. hosts-based ad blocking) — see
+  [Limitations](#limitations).
 - `all=0`: only the packages in `targets` are cleaned (old narrow mode).
 - `hide_module_mounts=1` (default): the companion removes module-owned mounts in
   the private namespace. `0` disables this part.
@@ -84,11 +118,15 @@ The module ships a small WebUI at `webroot/index.html`. Open it from the manager
 - restore the release defaults with **Release Default**,
 - switch the whole UI with the **🌐 language button** at the top right: English,
   German, French, Spanish, Russian, Polish, Chinese, Danish, Finnish, Greek,
-  Italian, Japanese, Dutch, Czech, Hindi, Arabic, Brazilian Portuguese and
-  Indonesian. It follows the system/WebView language by default and remembers a
-  manual choice. **Auto (system)** restores automatic detection. The menu uses
+  Italian, Japanese, Dutch, Czech, Hindi, Arabic, Brazilian Portuguese,
+  Indonesian, Korean, Turkish, Swedish, Norwegian and Ukrainian. It follows the
+  system/WebView language by default and remembers a manual choice.
+  **Auto (system)** restores automatic detection. The menu uses
   the shared `webroot/i18n.js` helper, each module keeps
   its own dictionary. Arabic switches the WebUI to right-to-left layout.
+- switch the **theme** (Dark / Light / AMOLED) and the **accent color**
+  (16 Material colors) with the buttons next to the language menu. Both are
+  remembered per device.
 
 All input is validated in the browser and passed as **Base64** to
 `tools/webui.sh`. The script checks keys and allowed characters again and writes
