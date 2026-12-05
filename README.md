@@ -2,7 +2,7 @@
 
 ![](./assets/banner.webp)
 
-*Release 1.1.*
+*Release 2.0.*
 
 > **MMRL:** Please use [MMRL v34016](https://github.com/MMRLApp/MMRL/releases/tag/v34016) with [ZAMR](https://github.com/zelect0r/zamr) (MMRL base URL: https://zelect0r.github.io/zamr/). Other MMRL versions are currently broken.
 
@@ -99,8 +99,7 @@ File: `/data/adb/modules/mmfu/config`
   (AOSP/Pixel, Samsung, OnePlus, Oppo/ColorOS, Xiaomi, Huawei, Vivo, Motorola,
   Asus).
 - `log=1`: debug output under the `MountUnveil` tag in logcat (temporary, not for
-  normal use). The tag intentionally stays unchanged because the binary is the
-  verified 1.0 build.
+  normal use). The tag is kept stable for logcat filtering.
 
 Diagnose (as root):
 `su -c /data/adb/modules/mmfu/tools/diagnose.sh`
@@ -145,7 +144,7 @@ The module ID is `mmfu`, so all runtime paths live under
 `/data/adb/modules/mmfu/`. Only the filename is abbreviated, the module name is
 spelled out as **Mount Mask For Userspace**.
 
-- **APatch:** `/data/adb/apd module install /path/to/mmfu-v1.3.zip`
+- **APatch:** `/data/adb/apd module install /path/to/mmfu-v2.0.zip`
 - **Magisk / KernelSU:** install the ZIP through the respective manager.
 - Reboot afterwards. The module requires ZygiskNext (the ZygiskNext-KSU variant
   on KernelSU). If you used an older mount-hiding module, disable/remove it
@@ -169,6 +168,23 @@ automatically mean the module is not working.
 https://github.com/eltavine/Duck-Detector-Refactoring/releases
 
 ![Duck Detector report with Mount Mask For Userspace active](./Screenshot_20261129-165501_Duck%20Detector.png)
+
+## Changelog
+
+**v2.0**
+
+- Rebuilt binaries from the current sources.
+- Fixed the config path (`/data/adb/modules/mmfu/config`), so WebUI edits now
+  actually take effect.
+- Fixed `hide_module_mounts=0` not disabling the forced denylist unmount.
+- Fixed the companion acknowledgement timeout mismatch, SIGPIPE handling and
+  fork error handling.
+- Material Design WebUI (rdes style): dark/light/AMOLED themes, 16 accent
+  colors, 23 languages. Language switch now also refreshes theme/accent labels
+  and placeholders.
+- `webui.sh` now tolerates comments, blank lines and CRLF, and cleans up its
+  temporary file.
+- New `Scope` and `Limitations` documentation.
 
 ## Support
 
