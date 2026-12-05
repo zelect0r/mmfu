@@ -41,7 +41,7 @@ static bool g_log = false;
 
 namespace {
 
-constexpr const char *kConfigPath = "/data/adb/modules/mountunveil/config";
+constexpr const char *kConfigPath = "/data/adb/modules/mmfu/config";
 constexpr uint32_t kRequestMagic = 0x4d563301;  // "MV1"
 
 struct Request {
@@ -390,8 +390,13 @@ void companion_handler(int client) {
     pid_t child = ::fork();
     if (child != 0) {
         // Parent companion stays in its own namespace, the child keeps the
-        // socket so it can acknowledge completion.
-        ::close(client);
+        // socket so it can acknowledge completion. On fork failure, ack
+        // anyway so the app does not hang on a probe that will never finish.
+        if (child < 0) {
+            send_ack(client);
+        } else {
+            ::close(client);
+        }
         return;
     }
 
@@ -489,6 +494,9 @@ public:
         if (cfg.hide_module_mounts && !in_list(process, cfg.skip)) {
             int fd = api_ != nullptr ? api_->connectCompanion() : -1;
             if (fd >= 0) {
+                // A companion that closes early must not kill this app process
+                // with SIGPIPE while the request is being written.
+                ::signal(SIGPIPE, SIG_IGN);
                 Request req{};
                 req.magic = kRequestMagic;
                 req.pid = static_cast<int32_t>(::getpid());
@@ -506,8 +514,11 @@ public:
                 if (wait_for_ack) {
                     // Keeps Duck Detector's own startup checks from racing the
                     // cleanup. Non-target probes do not wait at all.
+                    // The companion may wait up to 5 s for the private mount
+                    // namespace plus a 50 ms retry, so wait at least that long
+                    // before giving up on the acknowledgement.
                     struct pollfd pfd{fd, POLLIN, 0};
-                    int ready = ::poll(&pfd, 1, 1000);
+                    int ready = ::poll(&pfd, 1, 6000);
                     if (ready > 0) {
                         char ack = 0;
                         ssize_t n = ::read(fd, &ack, 1);
@@ -524,9 +535,10 @@ public:
         }
 
         // Keep the denylist unmount narrow: only for processes that look like
-        // targets from the app-side fallback config. Broadening this to every
-        // probed process would strip other modules from unrelated apps.
-        if (wait_for_ack && api_ != nullptr) {
+        // targets from the app-side fallback config, and only while the module
+        // mount cleanup is enabled at all (hide_module_mounts=0 disables both
+        // the companion cleanup and this forced denylist unmount).
+        if (cfg.hide_module_mounts && wait_for_ack && api_ != nullptr) {
             api_->setOption(zygisk::FORCE_DENYLIST_UNMOUNT);
             LOGD("FORCE_DENYLIST_UNMOUNT for %s", process.c_str());
         }
